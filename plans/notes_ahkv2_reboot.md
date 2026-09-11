@@ -186,7 +186,14 @@ Ported all live upstream features:
 Deliberately not ported:
 
 - `skill.coffee`, `tactic.coffee`, `party2.coffee` — all dead code upstream (`init` returns immediately). Config keys `use-skill-timer`/`use-tactic` remain for a later opt-in port.
-- `controller.coffee` (XInput gamepad), `console.coffee` (debug overlay — our logger covers it), `indicator`/`dashboard` (skill-timer dependents), `alice` (voice), `alt+f9` color picker (debug).
+- `controller.coffee` (XInput gamepad), `console.coffee` (debug overlay — our logger covers it), `indicator` (perf overlay), `alice` (voice), `alt+f9` color picker (debug).
+
+### Switch And Dashboard Pass (2026-09-11)
+
+- `party2` ported as `features/party/party_switch.ahk` (gated by `use-skill-timer`, same as upstream). `PartyService` owns switch state via `party:switch` events; `SkillService` listens to `party:switched` for the `type-e: 3` fixup on the vacated slot.
+- `$.trigger` verified in `shell-ahk/dist` as handler-only (no physical key) — `on-switch = e` maps to `skill.StartE()`/`EndE()` directly.
+- `dashboard` ported as `features/combat/skill_dashboard.ahk` on HUD slots 11-15; `hud.baseId` set to 0 because ToolTip ids only go 1-20.
+- party2's upstream "retry" on check timeout was commented out — v2 logs the failure only, matching live upstream behavior.
 - `caps_guard` blocks CapsLock whenever the game is focused (legacy only in normal scene) — a static hotkey cannot conditionally pass through; behavior drift is acceptable.
 
 ### Skill And Tactic Pass (2026-09-11)

@@ -307,13 +307,14 @@ Implemented in the new tree:
   - replayer (`ctrl+numpad-N` → `replay/N.txt`, `@input`/`@paste`/`@run`/`@sleep` marks)
   - caps-lock guard
   - tactic runner (combo DSL, opt-in via `use-tactic`)
+  - party switch watch (opt-in via `use-skill-timer`, ports upstream `party2`)
+  - skill dashboard (cooldown HUD slots 11-15, opt-in via `use-skill-timer`)
 - skill service (E/Q cooldown tracking + pixel verify, opt-in via `use-skill-timer`)
 - tray icon toggle on game focus (`source/on.ico`/`off.ico`)
 
 Still missing for a usable replacement:
 
 - screenshot/GDI performance and parity validation with the legacy implementation
-- `party2`-style slot-switch watch (dead upstream; `party:switch` event and `SkillService.SwitchQ` are in place for a later opt-in)
 - per-app volume mute (`ShiftAppVolume` COM port), gamepad support (`use-controller`, XInput), debug console overlay, alt+F9 color picker
 - real-world validation under AutoHotkey v2 on Windows
 
