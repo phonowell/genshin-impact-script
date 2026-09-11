@@ -29,7 +29,7 @@ class TimerRegistry {
         }
 
         entry := this.entries[name]
-        SetTimer(entry["callback"], 0)
+        SetTimer(entry.callback, 0)
         this.entries.Delete(name)
         return true
     }

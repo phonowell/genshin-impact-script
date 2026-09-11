@@ -29,7 +29,7 @@ class HotkeyRegistry {
         }
 
         entry := this.entries[token]
-        try Hotkey(entry["name"], "Off")
+        try Hotkey(entry.name, , "Off")
         this.entries.Delete(token)
         return true
     }
@@ -43,15 +43,15 @@ class HotkeyRegistry {
 
     DisableAll() {
         for _token, entry in this.entries {
-            try Hotkey(entry["name"], "Off")
+            try Hotkey(entry.name, , "Off")
         }
         this.enabled := false
     }
 
     ApplyEntry(entry) {
-        Hotkey(entry["name"], entry["callback"], entry["options"])
+        Hotkey(entry.name, entry.callback, entry.options " On")
         if IsObject(this.logger) {
-            this.logger.Debug("Registered hotkey: " entry["name"])
+            this.logger.Debug("Registered hotkey: " entry.name)
         }
     }
 }

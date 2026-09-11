@@ -32,7 +32,7 @@ class EventBus {
 
         handlers := this.handlers[name]
         for index, item in handlers {
-            if (item["id"] = token) {
+            if (item.id = token) {
                 handlers.RemoveAt(index)
                 return true
             }
@@ -46,18 +46,13 @@ class EventBus {
             return 0
         }
 
-        handlers := this.handlers[name]
-        purge := []
+        handlers := this.handlers[name].Clone()
 
         for item in handlers {
-            item["callback"].Call(args*)
-            if item["once"] {
-                purge.Push(item["id"])
+            if item.once {
+                this.Off(name, item.id)
             }
-        }
-
-        for token in purge {
-            this.Off(name, token)
+            item.callback.Call(args*)
         }
 
         return handlers.Length

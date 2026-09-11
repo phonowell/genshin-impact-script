@@ -17,32 +17,36 @@ class TestRunner {
     Run() {
         for test in this.tests {
             try {
-                test["callback"].Call()
+                test.callback.Call()
                 this.passes += 1
-                OutputDebug("[PASS] " test["name"] "`n")
+                this.Write("[PASS] " test.name "`n")
             } catch as err {
                 this.failures.Push({
-                    name: test["name"],
+                    name: test.name,
                     message: err.Message,
                 })
-                OutputDebug("[FAIL] " test["name"] ": " err.Message "`n")
+                this.Write("[FAIL] " test.name ": " err.Message "`n")
             }
         }
 
         this.PrintSummary()
-        return this.failures.Length
+        return this.failures.Length ? 1 : 0
     }
 
     PrintSummary() {
-        OutputDebug("`n")
-        OutputDebug("Test summary`n")
-        OutputDebug("Passed: " this.passes "`n")
-        OutputDebug("Failed: " this.failures.Length "`n")
+        this.Write("`nTest summary`n")
+        this.Write("Passed: " this.passes "`n")
+        this.Write("Failed: " this.failures.Length "`n")
 
         for failure in this.failures {
-            OutputDebug(
-                Format(" - {1}: {2}`n", failure["name"], failure["message"])
+            this.Write(
+                Format(" - {1}: {2}`n", failure.name, failure.message)
             )
         }
+    }
+
+    Write(message) {
+        OutputDebug(message)
+        FileAppend(message, "*")
     }
 }

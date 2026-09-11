@@ -133,6 +133,24 @@ Completed in the current implementation pass:
 
 Immediate next code target:
 
-- graphics capture and color services
-- state and scene data ownership inside the repo
-- first detector service built on top of the new runtime
+- party and character detection (Phase 4): port `party.coffee` / `character.coffee` behavior onto `data/character.ini` + `data/character/*.yaml`
+- screenshot sample regression set for scene/state detectors
+- Windows smoke test: `src-v2/main.ahk` startup + `tests/run_all.ahk`
+
+### Fix Pass: Capture Chain And Test Entry (2026-09-11)
+
+Findings that invalidated the earlier "bootable" claim (never run on Windows):
+
+- `vendor/Gdip_All.ahk` was an AHK v2-alpha-era lib; its syntax does not load on current v2.
+- Pixel sampling mixed window-frame bounds with client-area coordinates.
+- A failed capture kept serving the previous frame.
+- `Map`/`Object` member access used v1 `obj["key"]` on plain objects in events/hotkeys/timer/test-runner.
+- `Hotkey(name, "Off")` treated `"Off"` as a callback name, so disables silently failed.
+- Test runner exit code was a failure count and results only went to `OutputDebug`.
+
+Decisions taken in this pass:
+
+- Replaced the vendored lib with `platform/graphics/gdip_backend.ahk`: a minimal `GdipBackend` class using raw `DllCall` (GdiplusStartup, client-area `PrintWindow` with screen `BitBlt` fallback, `GdipBitmapGetPixel`, `GdipDisposeImage`).
+- `CaptureService` now takes an injectable backend (DI) so tests can fake GDI+; failed captures dispose the stale bitmap; `GetColor` masks `argb & 0xFFFFFF` instead of subtracting `0xFF000000`.
+- All pixel coordinates are now client-area consistent: `WindowService.GetClientBounds()`, `CoordMode Pixel/Mouse Client`, percent resolution against client bounds.
+- Tests run on macOS cannot execute AHK; runtime verification stays marked as pending Windows execution.

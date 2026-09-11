@@ -1,7 +1,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
-#Include vendor\Gdip_All.ahk
+#Include platform\graphics\gdip_backend.ahk
 #Include bootstrap\app.ahk
 #Include bootstrap\wiring.ahk
 #Include runtime\logger.ahk

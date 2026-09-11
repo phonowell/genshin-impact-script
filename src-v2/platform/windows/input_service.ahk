@@ -3,7 +3,7 @@ class InputService {
         this.logger := logger
         SendMode("Event")
         SetKeyDelay(0, 20)
-        SetMouseDelay(0, 20)
+        SetMouseDelay(0)
     }
 
     KeyDown(keyName) {

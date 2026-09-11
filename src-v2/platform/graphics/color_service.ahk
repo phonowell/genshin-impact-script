@@ -113,7 +113,7 @@ class ColorService {
             return value + 0
         }
 
-        width := this.window.GetBounds()["width"]
+        width := this.window.GetClientBounds()["width"]
         raw := StrReplace(value, "%", "")
         return Round(width * (raw + 0) * 0.01)
     }
@@ -123,7 +123,7 @@ class ColorService {
             return value + 0
         }
 
-        height := this.window.GetBounds()["height"]
+        height := this.window.GetClientBounds()["height"]
         raw := StrReplace(value, "%", "")
         return Round(height * (raw + 0) * 0.01)
     }

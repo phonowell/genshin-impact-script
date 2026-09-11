@@ -151,7 +151,7 @@ class SceneDetector {
     }
 
     CheckIsLoading() {
-        bounds := this.window.GetBounds()
+        bounds := this.window.GetClientBounds()
         if (bounds["width"] <= 0) {
             return false
         }

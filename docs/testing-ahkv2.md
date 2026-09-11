@@ -12,6 +12,9 @@ Current tests cover:
   - event bus
   - service container
   - config store
+- platform logic (via fakes)
+  - capture service stale-bitmap and ARGB handling
+  - color service client-bounds resolution
 - domain logic
   - scene detector
   - state rules
@@ -32,7 +35,9 @@ tests/
     assert.ahk
     test_runner.ahk
   fakes/
+    fake_capture_service.ahk
     fake_color_service.ahk
+    fake_gdip_backend.ahk
     fake_hotkeys.ahk
     fake_hud.ahk
     fake_input_service.ahk
@@ -41,6 +46,7 @@ tests/
     fake_timers.ahk
     fake_window_service.ahk
   cases/
+    capture_tests.ahk
     feature_tests.ahk
     runtime_tests.ahk
     scene_tests.ahk

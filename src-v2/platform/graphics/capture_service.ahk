@@ -1,7 +1,8 @@
 class CaptureService {
-    __New(window, logger := "") {
+    __New(window, logger := "", backend := "") {
         this.window := window
         this.logger := logger
+        this.backend := IsObject(backend) ? backend : GdipBackend()
         this.token := 0
         this.bitmap := 0
         this.lastRefreshAt := 0
@@ -12,7 +13,7 @@ class CaptureService {
             return
         }
 
-        this.token := Gdip_Startup()
+        this.token := this.backend.Startup()
         if IsObject(this.logger) {
             this.logger.Info("Capture service started")
         }
@@ -21,7 +22,7 @@ class CaptureService {
     Stop() {
         this.DisposeBitmap()
         if this.token {
-            Gdip_Shutdown(this.token)
+            this.backend.Shutdown(this.token)
             this.token := 0
         }
     }
@@ -42,8 +43,9 @@ class CaptureService {
             return false
         }
 
-        bitmap := Gdip_BitmapFromHWND(hwnd)
+        bitmap := this.backend.CaptureClientArea(hwnd)
         if !bitmap {
+            this.DisposeBitmap()
             return false
         }
 
@@ -62,20 +64,17 @@ class CaptureService {
             return -1
         }
 
-        x := point["x"]
-        y := point["y"]
-
-        argb := Gdip_GetPixel(this.bitmap, x, y)
+        argb := this.backend.GetPixel(this.bitmap, point["x"], point["y"])
         if (argb < 0) {
             return -1
         }
 
-        return argb - 0xFF000000
+        return argb & 0xFFFFFF
     }
 
     DisposeBitmap() {
         if this.bitmap {
-            Gdip_DisposeImage(this.bitmap)
+            this.backend.DisposeImage(this.bitmap)
             this.bitmap := 0
         }
     }

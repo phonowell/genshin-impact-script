@@ -6,6 +6,7 @@ class FakeWindowService {
         this.active := true
         this.fullscreen := false
         this.bounds := Map("x", 0, "y", 0, "width", 1600, "height", 900)
+        this.clientBounds := Map("x", 0, "y", 0, "width", 1600, "height", 900)
         this.moves := []
     }
 
@@ -23,6 +24,10 @@ class FakeWindowService {
 
     GetBounds() {
         return this.bounds
+    }
+
+    GetClientBounds() {
+        return this.clientBounds
     }
 
     GetId() {

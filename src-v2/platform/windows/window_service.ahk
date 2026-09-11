@@ -92,6 +92,19 @@ class WindowService {
         return Map("x", x, "y", y, "width", width, "height", height)
     }
 
+    GetClientBounds() {
+        id := this.GetId()
+        if !id {
+            return Map("x", 0, "y", 0, "width", 0, "height", 0)
+        }
+        try {
+            WinGetClientPos(&x, &y, &width, &height, id)
+            return Map("x", x, "y", y, "width", width, "height", height)
+        } catch {
+            return Map("x", 0, "y", 0, "width", 0, "height", 0)
+        }
+    }
+
     IsFullscreen() {
         bounds := this.GetBounds()
         return (

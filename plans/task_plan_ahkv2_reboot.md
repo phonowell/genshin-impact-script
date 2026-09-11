@@ -276,6 +276,7 @@ Completed in this pass:
 - `src-v2/bootstrap/*`
 - `src-v2/runtime/*`
 - `src-v2/platform/windows/*`
+- `src-v2/platform/graphics/gdip_backend.ahk` (native v2 DllCall adapter, replaces vendored `Gdip_All.ahk`)
 - `src-v2/platform/graphics/color_service.ahk`
 - `src-v2/platform/graphics/capture_service.ahk`
 - `src-v2/domain/scene/*`
@@ -284,10 +285,20 @@ Completed in this pass:
 - `src-v2/features/movement/camera_control.ahk`
 - `src-v2/features/window/window_position.ahk`
 - `data/state-colors.ini`
-- `tests/*`
+- `tests/*` (runtime, scene, state, capture/color, feature cases; stdout reporter + 0/1 exit code)
 - `docs/testing-ahkv2.md`
+
+Fixed in the capture/test hardening pass:
+
+- removed AHK v1/v2-alpha vendored `Gdip_All.ahk` from the load path
+- unified all pixel sampling on client-area coordinates (`GetClientBounds`, `CoordMode Client`, client-area `PrintWindow`)
+- failed capture now disposes the stale bitmap instead of serving the previous frame
+- `argb & 0xFFFFFF` replaces `argb - 0xFF000000`
+- fixed v1-style `obj["key"]` on plain objects in events, hotkeys, timer, test runner
+- fixed `Hotkey(name, , "Off")` disable semantics and `SetMouseDelay` signature
 
 Next execution target:
 
-- extend Phase 3 toward screenshot/GDI parity
-- start party and character ownership in Phase 4
+- Phase 4: party and character recognition on repo-owned data
+- Phase 3 remainder: screenshot/GDI parity vs legacy on Windows, sample regression set
+- Windows smoke test of `src-v2/main.ahk` and `tests/run_all.ahk` (cannot run on macOS)
