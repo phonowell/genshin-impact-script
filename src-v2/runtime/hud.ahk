@@ -2,7 +2,7 @@ class HudService {
     __New(timers, logger := "") {
         this.timers := timers
         this.logger := logger
-        this.baseId := 20
+        this.baseId := 0
     }
 
     Show(slot, message, timeoutMs := 2000) {

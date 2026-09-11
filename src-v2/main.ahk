@@ -25,6 +25,7 @@
 #Include domain\skill\skill_service.ahk
 #Include domain\state\state_rules.ahk
 #Include domain\state\state_detector.ahk
+#Include features\combat\skill_dashboard.ahk
 #Include features\combat\tactic_service.ahk
 #Include features\fishing\fishing.ahk
 #Include features\menu\menu_assist.ahk

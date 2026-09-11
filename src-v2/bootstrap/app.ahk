@@ -34,6 +34,7 @@ class GenshinApp {
         capsGuard := this.services.Get("feature:caps-guard")
         tactic := this.services.Get("feature:tactic")
         partySwitch := this.services.Get("feature:party-switch")
+        skillDashboard := this.services.Get("feature:skill-dashboard")
         party := this.services.Get("party")
         skill := this.services.Get("skill")
         sound := this.services.Get("sound")
@@ -61,6 +62,7 @@ class GenshinApp {
         capsGuard.Initialize()
         tactic.Initialize()
         partySwitch.Initialize()
+        skillDashboard.Initialize()
         party.Initialize()
         skill.Initialize()
 
@@ -82,6 +84,7 @@ class GenshinApp {
         logger.Info("Feature ready: caps-guard")
         logger.Info("Feature ready: tactic")
         logger.Info("Feature ready: party-switch")
+        logger.Info("Feature ready: skill-dashboard")
         logger.Info("Domain ready: party")
         logger.Info("Domain ready: skill")
 

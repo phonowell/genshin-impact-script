@@ -42,6 +42,7 @@ RegisterCoreServices(services, rootDir) {
     services.Register("feature:caps-guard", CapsGuardFeatureFactory)
     services.Register("feature:tactic", TacticServiceFactory)
     services.Register("feature:party-switch", PartySwitchFeatureFactory)
+    services.Register("feature:skill-dashboard", SkillDashboardFeatureFactory)
 }
 
 LoggerFactory(rootDir, services) {
@@ -343,6 +344,18 @@ PartySwitchFeatureFactory(services) {
         services.Get("feature:tactic"),
         services.Get("sound"),
         services.Get("events"),
+        services.Get("config"),
+        services.Get("logger")
+    )
+}
+
+SkillDashboardFeatureFactory(services) {
+    return SkillDashboardFeature(
+        services.Get("hud"),
+        services.Get("timers"),
+        services.Get("skill"),
+        services.Get("party"),
+        services.Get("state"),
         services.Get("config"),
         services.Get("logger")
     )
