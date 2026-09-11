@@ -37,6 +37,6 @@ class HudService {
     }
 
     HideAll() {
-        this.HideRange(1, 8)
+        this.HideRange(1, 15)
     }
 }

@@ -324,10 +324,23 @@ Completed in the combat pass:
 - `Integer()`/`Float()` parsing for `0x` ini/yaml values
 - tray icon on/off on game focus
 
+Completed in the switch/dashboard pass:
+
+- `PartyService` owns switch state via `party:switch` events (`tsSwitch`, `FindCurrent`, `SlotName`, emits `party:switched`)
+- `features/party/party_switch.ahk` — the dormant upstream `party2` flow behind `use-skill-timer`: 1-5 press tracking with `isCurrentAs`/`waitFor` polling, `alt+N` → `SwitchQ`, `on-switch` behavior (`e` = virtual E hold; otherwise a tactic line), 200ms desync watch + retry
+- `features/combat/skill_dashboard.ahk` — cooldown/duration HUD on slots 11-15, gated by `use-skill-timer`
+- `SkillService` `party:switched` → `EndEAsType3` fixup on the vacated slot
+- HUD baseId → 0 (ToolTip ids are 1-20; dashboard slots 11-15 must stay in range)
+
+Feature coverage status:
+
+- Ported live features: picker, fishing, recorder/replayer, menu assist, auto-forward, camera, window position, jump assist, unhold, caps guard, beep, tray icon
+- Ported dormant features behind config gates: skill timer, tactic runner, party switch, skill dashboard
+- Deliberately deferred (external deps / debug-only): `ShiftAppVolume` per-app mute (v1 COM), `controller` + `cursor` (XInput), `console`/`indicator` (debug overlays — logger covers), `alice` (voice), `alt+F9` color picker
+
 Next execution target:
 
 - `ShiftAppVolume` per-app mute port or documented replacement
-- `party2` slot-switch watch (optional; `party:switch` event + `SwitchQ` ready)
 - Phase 3 remainder: screenshot/GDI parity vs legacy on Windows, sample regression set
 - Windows smoke test of `src-v2/main.ahk` and `tests/run_all.ahk` (cannot run on macOS)
 - Phase 6: produce `dist/` packaging on Windows (Ahk2Exe documented in architecture doc)
