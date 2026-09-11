@@ -291,15 +291,27 @@ Implemented in the new tree:
 - scene detector
 - state detector with repo-owned color rules via `data/state-colors.ini`
 - party service: member count, per-slot name detection, current-slot tracking, `F12`/`!F12` scan and clear
-- first migrated features:
+- hotkey registry with multi-callback dispatch and `HotIf` game-window scoping
+- input service with legacy key-spec support (`"alt + f:down"`, `l-button` aliases)
+- sound service (beep sequences; per-app mute deferred — ShiftAppVolume is a v1 COM lib)
+- migrated features:
   - auto-forward
   - camera control
   - window positioning
+  - picker (fast-pickup, quick-skip, auto-gadget)
+  - jump assist (better-jump, frozen break)
+  - unhold (l-button → x while busy)
+  - menu assist (right-click → Esc in menus)
+  - fishing (F11 toggle, shape detection, auto pull/recast)
+  - recorder (`ctrl+numpad-dot` → `replay/0.txt`)
+  - replayer (`ctrl+numpad-N` → `replay/N.txt`, `@input`/`@paste`/`@run`/`@sleep` marks)
+  - caps-lock guard
 
 Still missing for a usable replacement:
 
 - screenshot/GDI performance and parity validation with the legacy implementation
-- combat, pickup, fishing, recorder, replayer, camera, and menu parity
+- skill timer / tactic / party-switch ports (dormant upstream — `init` returns early; gated by `use-skill-timer` / `use-tactic`)
+- per-app volume mute (`ShiftAppVolume` COM port), gamepad support (`use-controller`, XInput), debug console overlay, alt+F9 color picker
 - real-world validation under AutoHotkey v2 on Windows
 
 ## Testability

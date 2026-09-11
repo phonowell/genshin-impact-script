@@ -14,8 +14,16 @@
 #Include ..\src-v2\domain\scene\scene_detector.ahk
 #Include ..\src-v2\domain\state\state_rules.ahk
 #Include ..\src-v2\domain\state\state_detector.ahk
+#Include ..\src-v2\platform\windows\input_service.ahk
+#Include ..\src-v2\features\fishing\fishing.ahk
+#Include ..\src-v2\features\menu\menu_assist.ahk
 #Include ..\src-v2\features\movement\auto_forward.ahk
 #Include ..\src-v2\features\movement\camera_control.ahk
+#Include ..\src-v2\features\movement\jump_assist.ahk
+#Include ..\src-v2\features\movement\unhold.ahk
+#Include ..\src-v2\features\pickup\picker.ahk
+#Include ..\src-v2\features\recorder\recorder.ahk
+#Include ..\src-v2\features\recorder\replayer.ahk
 #Include ..\src-v2\features\window\window_position.ahk
 
 #Include lib\assert.ahk
@@ -30,6 +38,7 @@
 #Include fakes\fake_input_service.ahk
 #Include fakes\fake_logger.ahk
 #Include fakes\fake_scene_service.ahk
+#Include fakes\fake_sound_service.ahk
 #Include fakes\fake_timers.ahk
 #Include fakes\fake_window_service.ahk
 #Include cases\runtime_tests.ahk
@@ -39,6 +48,7 @@
 #Include cases\data_tests.ahk
 #Include cases\party_tests.ahk
 #Include cases\feature_tests.ahk
+#Include cases\feature_tests2.ahk
 
 runner := TestRunner()
 RegisterRuntimeTests(runner)
@@ -48,4 +58,5 @@ RegisterCaptureTests(runner)
 RegisterDataTests(runner)
 RegisterPartyTests(runner)
 RegisterFeatureTests(runner)
+RegisterFeatureTests2(runner)
 ExitApp(runner.Run())

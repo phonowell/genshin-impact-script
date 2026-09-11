@@ -3,6 +3,7 @@ class GenshinApp {
         this.rootDir := rootDir
         this.services := services
         this.started := false
+        this.lastWindowActive := ""
     }
 
     Start() {
@@ -23,16 +24,37 @@ class GenshinApp {
         autoForward := this.services.Get("feature:auto-forward")
         cameraControl := this.services.Get("feature:camera-control")
         windowPosition := this.services.Get("feature:window-position")
+        picker := this.services.Get("feature:picker")
+        jumpAssist := this.services.Get("feature:jump-assist")
+        unhold := this.services.Get("feature:unhold")
+        menuAssist := this.services.Get("feature:menu-assist")
+        fishing := this.services.Get("feature:fishing")
+        recorder := this.services.Get("feature:recorder")
+        replayer := this.services.Get("feature:replayer")
+        capsGuard := this.services.Get("feature:caps-guard")
         party := this.services.Get("party")
+        sound := this.services.Get("sound")
+        hotkeys := this.services.Get("hotkeys")
 
         config.Load()
         logger.SetDebug(config.GetBool("misc", "use-debug-mode", false))
+
+        hotkeys.SetScope(ObjBindMethod(this, "IsGameWindowActive"))
+        party.SetSound(sound)
 
         tray.Initialize(this)
         this.RegisterCoreHotkeys()
         autoForward.Initialize()
         cameraControl.Initialize()
         windowPosition.Initialize()
+        picker.Initialize()
+        jumpAssist.Initialize()
+        unhold.Initialize()
+        menuAssist.Initialize()
+        fishing.Initialize()
+        recorder.Initialize()
+        replayer.Initialize()
+        capsGuard.Initialize()
         party.Initialize()
 
         logger.Info("GIS AHK v2 skeleton started")
@@ -43,7 +65,20 @@ class GenshinApp {
         logger.Info("Feature ready: auto-forward")
         logger.Info("Feature ready: camera-control")
         logger.Info("Feature ready: window-position")
+        logger.Info("Feature ready: picker")
+        logger.Info("Feature ready: jump-assist")
+        logger.Info("Feature ready: unhold")
+        logger.Info("Feature ready: menu-assist")
+        logger.Info("Feature ready: fishing")
+        logger.Info("Feature ready: recorder")
+        logger.Info("Feature ready: replayer")
+        logger.Info("Feature ready: caps-guard")
         logger.Info("Domain ready: party")
+
+        this.services.Get("events").On(
+            "window:active",
+            ObjBindMethod(sound, "SetGameActive")
+        )
 
         if (window.Exists()) {
             logger.Info("Target window detected: " window.GetCriteria())
@@ -56,14 +91,30 @@ class GenshinApp {
         timers.Add("platform/capture", 120, ObjBindMethod(capture, "Refresh"))
         timers.Add("detectors/scene", 300, ObjBindMethod(scene, "Detect"))
         timers.Add("detectors/state", 350, ObjBindMethod(state, "Detect"))
+        timers.Add("app/window-watch", 500, ObjBindMethod(this, "WatchWindow"))
+    }
+
+    IsGameWindowActive(*) {
+        return this.services.Get("window").IsActive()
+    }
+
+    WatchWindow() {
+        window := this.services.Get("window")
+        active := window.IsActive()
+        if (active = this.lastWindowActive) {
+            return
+        }
+
+        this.lastWindowActive := active
+        this.services.Get("events").Emit("window:active", active)
     }
 
     RegisterCoreHotkeys() {
         hotkeys := this.services.Get("hotkeys")
 
-        hotkeys.Register("!F4", ObjBindMethod(this, "HandleShutdown"))
-        hotkeys.Register("^F5", ObjBindMethod(this, "HandleReload"))
-        hotkeys.Register("^!F12", ObjBindMethod(this, "HandleSmoke"))
+        hotkeys.Register("!F4", ObjBindMethod(this, "HandleShutdown"), "", false)
+        hotkeys.Register("^F5", ObjBindMethod(this, "HandleReload"), "", false)
+        hotkeys.Register("^!F12", ObjBindMethod(this, "HandleSmoke"), "", false)
         hotkeys.EnableAll()
     }
 

@@ -112,6 +112,17 @@ class StateDetector {
         return this.color.FindAllColors([0x38425C, 0xFFFFFF], [["1%", "9%"], ["3%", "13%"]])
     }
 
+    IsGadgetUsable() {
+        hit := this.color.FindAnyColor(0xFFFFFF, [["93%", "76%"], ["96%", "78%"]])
+        if !hit {
+            return true
+        }
+        if this.color.FindAnyColor(0xFFFFFF, [[hit[1] + 1, hit[2]], ["96%", hit[2] + 1]]) {
+            return false
+        }
+        return true
+    }
+
     CheckIsFree() {
         return this.color.FindAllColors([0xFFFFFF, 0x323232], [["94%", "80%"], ["95%", "82%"]])
     }

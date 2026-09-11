@@ -171,3 +171,20 @@ Not ported:
 
 - `party2.coffee` — its `init` is dead code upstream (`return` as first statement); slot-switch watch/retry skipped deliberately.
 - `skill`/`tactic`/`buff` hooks referenced by party (`Skill.reset`, `endEAsType3`, `Buff.update`) — deferred to the combat pass.
+
+### Feature Pass (2026-09-11)
+
+Ported all live upstream features:
+
+- `hotkeys.ahk` rewritten: multi-callback dispatch per key (several features share `f`/`l-button`), `HotIf` scoping so feature hotkeys only fire while the game window is active (legacy used `Suspend` on idle — same effect, plus core hotkeys stay global).
+- `input_service.ahk` gained legacy key-spec support: `Press("alt + f:down")`, `IsPressing`, `ClickAt`, `MouseMoveTo`, `MousePosition`, and module-level `NormalizeKeyName`/`KeySpecToHotkeyName`/`KeySpecToSequence` (shared with fakes and unit-tested).
+- `SoundService` — beep sequences gated by `use-beep`; per-app mute deferred (ShiftAppVolume is a v1 COM library, needs a separate port decision).
+- Features ported 1:1 on semantics: `picker` (fast-pickup/quick-skip/auto-gadget + `shape-forbidden.yaml`), `jump_assist` (quick-tap re-jump + frozen auto-jump), `unhold` (l-button→x while not free/aiming), `menu_assist` (r-button→Esc in menus), `fishing` (F11 toggle + shape/pull/recast loop), `recorder`/`replayer` (`replay/*.txt` format compatible, `@input/@paste/@run/@sleep` marks, stack-based `@run` nesting).
+- `window:active` events replace `Client.useActive`/`idle` (recorder/replayer stop on inactive; mute hook).
+- `StateDetector.IsGadgetUsable`, `PartyService.IsAiming` ported as on-demand checks.
+
+Deliberately not ported:
+
+- `skill.coffee`, `tactic.coffee`, `party2.coffee` — all dead code upstream (`init` returns immediately). Config keys `use-skill-timer`/`use-tactic` remain for a later opt-in port.
+- `controller.coffee` (XInput gamepad), `console.coffee` (debug overlay — our logger covers it), `indicator`/`dashboard` (skill-timer dependents), `alice` (voice), `alt+f9` color picker (debug).
+- `caps_guard` blocks CapsLock whenever the game is focused (legacy only in normal scene) — a static hotkey cannot conditionally pass through; behavior drift is acceptable.

@@ -18,8 +18,20 @@ class PartyService {
         this.hud := hud
         this.input := input
         this.logger := logger
+        this.sound := ""
         this.started := false
         this.Reset()
+    }
+
+    SetSound(sound) {
+        this.sound := sound
+    }
+
+    IsAiming() {
+        if !this.characters.Is(this.name, "bow") {
+            return false
+        }
+        return this.color.GetColor(["50%", "50%"]) = 0xFFFFFF
     }
 
     Initialize() {
@@ -51,7 +63,7 @@ class PartyService {
 
     HandleScanRequest(*) {
         if !this.CanScan() {
-            SoundBeep()
+            this.Beep()
             this.hud.Show(PartyService.HUD_CLEARED_SLOT, this.dictionary.Get("cannot_use_party_scanning"))
             return
         }
@@ -111,7 +123,7 @@ class PartyService {
             }
         }
         if hasUnknown {
-            SoundBeep()
+            this.Beep()
         }
 
         this.events.Emit("party:changed", members, source)
@@ -301,6 +313,14 @@ class PartyService {
             text .= member = "" ? "?" : member
         }
         return text
+    }
+
+    Beep(n := 1) {
+        if IsObject(this.sound) {
+            this.sound.Beep(n)
+        } else {
+            SoundBeep()
+        }
     }
 
     Log(message) {

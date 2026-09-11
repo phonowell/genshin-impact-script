@@ -16,6 +16,7 @@
 #Include platform\storage\yaml_store.ahk
 #Include platform\windows\window_service.ahk
 #Include platform\windows\input_service.ahk
+#Include platform\windows\sound_service.ahk
 #Include platform\windows\tray_service.ahk
 #Include domain\character\character_service.ahk
 #Include domain\dictionary\dictionary_service.ahk
@@ -23,8 +24,16 @@
 #Include domain\scene\scene_detector.ahk
 #Include domain\state\state_rules.ahk
 #Include domain\state\state_detector.ahk
+#Include features\fishing\fishing.ahk
+#Include features\menu\menu_assist.ahk
+#Include features\misc\caps_guard.ahk
 #Include features\movement\auto_forward.ahk
 #Include features\movement\camera_control.ahk
+#Include features\movement\jump_assist.ahk
+#Include features\movement\unhold.ahk
+#Include features\pickup\picker.ahk
+#Include features\recorder\recorder.ahk
+#Include features\recorder\replayer.ahk
 #Include features\window\window_position.ahk
 
 rootDir := RegExReplace(A_ScriptDir, "[\\/]+src-v2$")

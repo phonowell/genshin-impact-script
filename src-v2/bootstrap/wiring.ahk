@@ -20,6 +20,7 @@ RegisterCoreServices(services, rootDir) {
     services.Register("color", ColorServiceFactory)
     services.Register("window", WindowServiceFactory)
     services.Register("input", InputServiceFactory)
+    services.Register("sound", SoundServiceFactory)
     services.Register("tray", TrayServiceFactory.Bind(rootDir))
     services.Register("scene", SceneDetectorFactory)
     services.Register("state-rules", StateRulesFactory.Bind(rootDir))
@@ -30,6 +31,14 @@ RegisterCoreServices(services, rootDir) {
     services.Register("feature:auto-forward", AutoForwardFeatureFactory)
     services.Register("feature:camera-control", CameraControlFeatureFactory)
     services.Register("feature:window-position", WindowPositionFeatureFactory)
+    services.Register("feature:picker", PickerFeatureFactory.Bind(rootDir))
+    services.Register("feature:jump-assist", JumpAssistFeatureFactory)
+    services.Register("feature:unhold", UnholdFeatureFactory)
+    services.Register("feature:menu-assist", MenuAssistFeatureFactory)
+    services.Register("feature:fishing", FishingFeatureFactory)
+    services.Register("feature:recorder", RecorderFeatureFactory.Bind(rootDir))
+    services.Register("feature:replayer", ReplayerFeatureFactory.Bind(rootDir))
+    services.Register("feature:caps-guard", CapsGuardFeatureFactory)
 }
 
 LoggerFactory(rootDir, services) {
@@ -78,6 +87,14 @@ CaptureServiceFactory(services) {
 
 InputServiceFactory(services) {
     return InputService(services.Get("logger"))
+}
+
+SoundServiceFactory(services) {
+    return SoundService(
+        services.Get("config"),
+        services.Get("timers"),
+        services.Get("logger")
+    )
 }
 
 TrayServiceFactory(rootDir, services) {
@@ -168,6 +185,109 @@ WindowPositionFeatureFactory(services) {
         services.Get("hotkeys"),
         services.Get("window"),
         services.Get("hud"),
+        services.Get("logger")
+    )
+}
+
+PickerFeatureFactory(rootDir, services) {
+    return PickerFeature(
+        rootDir,
+        services.Get("hotkeys"),
+        services.Get("timers"),
+        services.Get("color"),
+        services.Get("window"),
+        services.Get("scene"),
+        services.Get("state"),
+        services.Get("input"),
+        services.Get("config"),
+        services.Get("hud"),
+        services.Get("logger")
+    )
+}
+
+JumpAssistFeatureFactory(services) {
+    return JumpAssistFeature(
+        services.Get("hotkeys"),
+        services.Get("timers"),
+        services.Get("input"),
+        services.Get("scene"),
+        services.Get("state"),
+        services.Get("config"),
+        services.Get("logger")
+    )
+}
+
+UnholdFeatureFactory(services) {
+    return UnholdFeature(
+        services.Get("hotkeys"),
+        services.Get("input"),
+        services.Get("scene"),
+        services.Get("state"),
+        services.Get("party"),
+        services.Get("logger")
+    )
+}
+
+MenuAssistFeatureFactory(services) {
+    return MenuAssistFeature(
+        services.Get("hotkeys"),
+        services.Get("scene"),
+        services.Get("input"),
+        services.Get("config"),
+        services.Get("logger")
+    )
+}
+
+FishingFeatureFactory(services) {
+    return FishingFeature(
+        services.Get("hotkeys"),
+        services.Get("timers"),
+        services.Get("color"),
+        services.Get("window"),
+        services.Get("scene"),
+        services.Get("state"),
+        services.Get("input"),
+        services.Get("sound"),
+        services.Get("hud"),
+        services.Get("logger")
+    )
+}
+
+RecorderFeatureFactory(rootDir, services) {
+    return RecorderFeature(
+        rootDir,
+        services.Get("hotkeys"),
+        services.Get("input"),
+        services.Get("window"),
+        services.Get("events"),
+        services.Get("hud"),
+        services.Get("sound"),
+        services.Get("dictionary"),
+        services.Get("logger")
+    )
+}
+
+ReplayerFeatureFactory(rootDir, services) {
+    return ReplayerFeature(
+        rootDir,
+        services.Get("hotkeys"),
+        services.Get("timers"),
+        services.Get("input"),
+        services.Get("window"),
+        services.Get("events"),
+        services.Get("hud"),
+        services.Get("sound"),
+        services.Get("dictionary"),
+        services.Get("logger")
+    )
+}
+
+CapsGuardFeatureFactory(services) {
+    return CapsGuardFeature(
+        services.Get("hotkeys"),
+        services.Get("scene"),
+        services.Get("events"),
+        services.Get("sound"),
         services.Get("logger")
     )
 }

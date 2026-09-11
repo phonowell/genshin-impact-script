@@ -8,10 +8,10 @@ ReadYamlLite(path) {
     index := 1
 
     while (index <= lines.Length) {
-        line := Trim(lines[index])
+        line := Trim(YamlLiteStripComment(lines[index]))
         index += 1
 
-        if (line = "" || SubStr(line, 1, 1) = "#") {
+        if (line = "") {
             continue
         }
 
@@ -29,7 +29,7 @@ ReadYamlLite(path) {
 
         items := []
         while (index <= lines.Length) {
-            sub := Trim(lines[index])
+            sub := Trim(YamlLiteStripComment(lines[index]))
             if (sub = "") {
                 index += 1
                 continue
@@ -37,13 +37,24 @@ ReadYamlLite(path) {
             if (SubStr(sub, 1, 1) != "-") {
                 break
             }
-            items.Push(Trim(SubStr(sub, 2)))
+            items.Push(YamlLiteValue(Trim(SubStr(sub, 2))))
             index += 1
         }
         result[key] := items
     }
 
     return result
+}
+
+YamlLiteStripComment(text) {
+    pos := InStr(text, " #")
+    if pos {
+        return SubStr(text, 1, pos - 1)
+    }
+    if (SubStr(Trim(text), 1, 1) = "#") {
+        return ""
+    }
+    return text
 }
 
 YamlLiteValue(raw) {
@@ -71,7 +82,7 @@ YamlLiteNumbers(text) {
     for part in StrSplit(text, ",") {
         part := Trim(part)
         if (part != "") {
-            values.Push(part + 0)
+            values.Push(Integer(part))
         }
     }
     return values
@@ -79,7 +90,7 @@ YamlLiteNumbers(text) {
 
 YamlLiteScalar(text) {
     if RegExMatch(text, "^-?\d+(\.\d+)?$") {
-        return text + 0
+        return InStr(text, ".") ? Float(text) : Integer(text)
     }
     return text
 }

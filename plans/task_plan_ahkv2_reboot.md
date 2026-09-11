@@ -308,9 +308,18 @@ Completed in the Phase 4 pass:
 - persistent HUD slots and `HideRange`
 - tests: yaml/dictionary/character loaders, party count/scan/current-slot cases
 
+Completed in the feature pass:
+
+- multi-callback hotkey dispatch + `HotIf` game-window scoping
+- input key-spec layer (`alt + f:down`, `l-button` aliases, `IsPressing`, `ClickAt`, mouse position)
+- `SoundService` (beep; per-app mute deferred — ShiftAppVolume is v1 COM)
+- features: picker, jump-assist, unhold, menu-assist, fishing, recorder, replayer, caps-guard
+- `window:active` event bus wiring; recorder/replayer mutual exclusion via events
+
 Next execution target:
 
-- Phase 4 remainder: `skill`/`tactic`/combat domain services that consume party+character+state
-- Phase 5 features: pickup, fishing, skill timer, movement polish
+- Phase 4 remainder (optional parity): `skill`/`tactic`/`party2` ports — dormant upstream, gated by `use-skill-timer`/`use-tactic`
+- `ShiftAppVolume` per-app mute port or documented replacement
 - Phase 3 remainder: screenshot/GDI parity vs legacy on Windows, sample regression set
 - Windows smoke test of `src-v2/main.ahk` and `tests/run_all.ahk` (cannot run on macOS)
+- Phase 6: build/package/release flow (Ahk2Exe), README for the v2 path

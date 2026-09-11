@@ -163,6 +163,7 @@ TestPartyScanPresses1WhenUnknown() {
     input := FakeInputService()
     party := MakePartyService(color, characters)
     party.input := input
+    party.SetSound(FakeSoundService())
 
     party.Scan("test")
 

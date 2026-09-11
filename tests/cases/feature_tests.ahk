@@ -87,9 +87,14 @@ TestWindowPositionFeatureMovesWindow() {
 class FakeStateService {
     __New() {
         this.flags := Map()
+        this.gadgetUsable := true
     }
 
     Has(name) {
         return this.flags.Has(name)
+    }
+
+    IsGadgetUsable() {
+        return this.gadgetUsable
     }
 }
