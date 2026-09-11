@@ -19,10 +19,18 @@ Current tests cover:
   - scene detector
   - state rules
   - state detector
+  - yaml-lite data loader, dictionary, character service
+  - party member count / scan / current-slot detection
 - feature logic
   - auto-forward
   - camera control
   - window positioning
+  - picker fast-pickup / quick-skip
+  - jump assist, unhold, menu assist
+  - fishing toggle and pull loop
+  - recorder save format, replayer script execution
+- input helpers
+  - key-spec parsing (`alt + f:down`, `l-button` aliases)
 
 The tests use fake services instead of a real game window.
 
@@ -36,18 +44,24 @@ tests/
     test_runner.ahk
   fakes/
     fake_capture_service.ahk
+    fake_character_service.ahk
     fake_color_service.ahk
+    fake_dictionary_service.ahk
     fake_gdip_backend.ahk
     fake_hotkeys.ahk
     fake_hud.ahk
     fake_input_service.ahk
     fake_logger.ahk
     fake_scene_service.ahk
+    fake_sound_service.ahk
     fake_timers.ahk
     fake_window_service.ahk
   cases/
     capture_tests.ahk
+    data_tests.ahk
     feature_tests.ahk
+    feature_tests2.ahk
+    party_tests.ahk
     runtime_tests.ahk
     scene_tests.ahk
     state_tests.ahk

@@ -32,7 +32,9 @@ class GenshinApp {
         recorder := this.services.Get("feature:recorder")
         replayer := this.services.Get("feature:replayer")
         capsGuard := this.services.Get("feature:caps-guard")
+        tactic := this.services.Get("feature:tactic")
         party := this.services.Get("party")
+        skill := this.services.Get("skill")
         sound := this.services.Get("sound")
         hotkeys := this.services.Get("hotkeys")
 
@@ -41,6 +43,7 @@ class GenshinApp {
 
         hotkeys.SetScope(ObjBindMethod(this, "IsGameWindowActive"))
         party.SetSound(sound)
+        state.SetReadyGate(ObjBindMethod(party, "IsAutoReady"))
 
         tray.Initialize(this)
         this.RegisterCoreHotkeys()
@@ -55,7 +58,9 @@ class GenshinApp {
         recorder.Initialize()
         replayer.Initialize()
         capsGuard.Initialize()
+        tactic.Initialize()
         party.Initialize()
+        skill.Initialize()
 
         logger.Info("GIS AHK v2 skeleton started")
         logger.Info("Config path: " config.path)
@@ -73,11 +78,17 @@ class GenshinApp {
         logger.Info("Feature ready: recorder")
         logger.Info("Feature ready: replayer")
         logger.Info("Feature ready: caps-guard")
+        logger.Info("Feature ready: tactic")
         logger.Info("Domain ready: party")
+        logger.Info("Domain ready: skill")
 
         this.services.Get("events").On(
             "window:active",
             ObjBindMethod(sound, "SetGameActive")
+        )
+        this.services.Get("events").On(
+            "window:active",
+            ObjBindMethod(tray, "SetGameActive")
         )
 
         if (window.Exists()) {

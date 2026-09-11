@@ -306,13 +306,34 @@ Implemented in the new tree:
   - recorder (`ctrl+numpad-dot` → `replay/0.txt`)
   - replayer (`ctrl+numpad-N` → `replay/N.txt`, `@input`/`@paste`/`@run`/`@sleep` marks)
   - caps-lock guard
+  - tactic runner (combo DSL, opt-in via `use-tactic`)
+- skill service (E/Q cooldown tracking + pixel verify, opt-in via `use-skill-timer`)
+- tray icon toggle on game focus (`source/on.ico`/`off.ico`)
 
 Still missing for a usable replacement:
 
 - screenshot/GDI performance and parity validation with the legacy implementation
-- skill timer / tactic / party-switch ports (dormant upstream — `init` returns early; gated by `use-skill-timer` / `use-tactic`)
+- `party2`-style slot-switch watch (dead upstream; `party:switch` event and `SkillService.SwitchQ` are in place for a later opt-in)
 - per-app volume mute (`ShiftAppVolume` COM port), gamepad support (`use-controller`, XInput), debug console overlay, alt+F9 color picker
 - real-world validation under AutoHotkey v2 on Windows
+
+## Packaging
+
+The v2 entry point `src-v2/main.ahk` runs directly under AutoHotkey v2 — no compile step is needed. `rootDir` resolves to the repo root, so `data/`, `source/on.ico`, and `source/off.ico` are read in place.
+
+For a distributable folder, copy:
+
+- `src-v2/` (or a single-file `GIS.ahk` produced by flattening the `#Include` tree, e.g. via Ahk2Exe's `/in` mode or a merge step)
+- `data/`
+- `source/on.ico`, `source/off.ico`
+
+To build `GIS.exe`, run Ahk2Exe on Windows:
+
+```powershell
+Ahk2Exe.exe /in src-v2\main.ahk /out GIS.exe /icon source\on.ico
+```
+
+Ahk2Exe resolves `#Include` directives automatically; relative file paths still read `data/` from the working directory.
 
 ## Testability
 

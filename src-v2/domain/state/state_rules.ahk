@@ -39,6 +39,6 @@ class StateRules {
         if (value = "") {
             throw Error(Format("Missing state rule: [{1}] {2}", section, key))
         }
-        return value + 0
+        return Integer(value)
     }
 }

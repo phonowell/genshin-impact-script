@@ -188,3 +188,14 @@ Deliberately not ported:
 - `skill.coffee`, `tactic.coffee`, `party2.coffee` — all dead code upstream (`init` returns immediately). Config keys `use-skill-timer`/`use-tactic` remain for a later opt-in port.
 - `controller.coffee` (XInput gamepad), `console.coffee` (debug overlay — our logger covers it), `indicator`/`dashboard` (skill-timer dependents), `alice` (voice), `alt+f9` color picker (debug).
 - `caps_guard` blocks CapsLock whenever the game is focused (legacy only in normal scene) — a static hotkey cannot conditionally pass through; behavior drift is acceptable.
+
+### Skill And Tactic Pass (2026-09-11)
+
+Ported the two dormant-upstream combat layers behind their existing config gates (`use-skill-timer`, `use-tactic` — both default `0`):
+
+- `domain/skill/skill_service.ahk` — E press/release tracking, all four `type-e` cooldown branches, charge list from `data/misc/character-e-charge.yaml`, 1s-throttled pixel verify (`checkIsEUsed`), `UseE`/`UseQ`/`SwitchQ`. The `impetuous winds` buff modifier is dropped — `Buff` was never populated upstream. `endEAsType3`'s odd `now + seconds` math is preserved verbatim.
+- `features/combat/tactic_service.ahk` — the full combo DSL (`a/a~/e/ee/e~/j/q/s/t/tt`, `@e/@e?/@m` + `!` negation, `#` group-skip, `$key`, numeric delays), hold-to-loop semantics (`End` restarts the list when no callback), l-button/x-button-1/x-button-2 triggers reading `onLongPress`/`onSideButton1`/`onSideButton2` from `character.ini`, and stops on `party:switch`/`party:changed`.
+- Confirmed from `shell-ahk/dist`: `$.on` hotkeys are `~`-passthrough unless `preventDefaultKey` — matches our `~`-based monitoring + blocking control keys.
+- `StateDetector.CheckIsReady` regained the legacy short-circuit (`ready` is forced true when not-single or `party.size <= 1`) via an injected `readyGate` — keeps the domain layer free of a state→party dependency.
+- `state_rules`/`yaml` numeric parsing now uses `Integer()`/`Float()` — `+ 0` does not reliably convert `0x` strings in v2.
+- Tray icon toggles `on.ico`/`off.ico` on `window:active` like legacy `Client.setIcon`.

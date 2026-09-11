@@ -27,6 +27,10 @@ class PartyService {
         this.sound := sound
     }
 
+    IsAutoReady() {
+        return !this.state.Has("single") || this.size <= 1
+    }
+
     IsAiming() {
         if !this.characters.Is(this.name, "bow") {
             return false

@@ -6,6 +6,11 @@ class StateDetector {
         this.events := events
         this.logger := logger
         this.flags := Map()
+        this.readyGate := ""
+    }
+
+    SetReadyGate(gate) {
+        this.readyGate := gate
     }
 
     Replace(flagNames, source := "manual") {
@@ -128,6 +133,9 @@ class StateDetector {
     }
 
     CheckIsReady() {
+        if IsObject(this.readyGate) && this.readyGate.Call() {
+            return true
+        }
         return !!this.color.FindAnyColor([0x96D722, 0xFF6666], [["88%", "25%"], ["89%", "53%"]])
     }
 

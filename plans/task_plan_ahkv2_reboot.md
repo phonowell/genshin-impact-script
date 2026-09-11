@@ -316,10 +316,18 @@ Completed in the feature pass:
 - features: picker, jump-assist, unhold, menu-assist, fishing, recorder, replayer, caps-guard
 - `window:active` event bus wiring; recorder/replayer mutual exclusion via events
 
+Completed in the combat pass:
+
+- `domain/skill/skill_service.ahk` — E/Q tracking, all `type-e` branches, pixel verify, `use-skill-timer` gate
+- `features/combat/tactic_service.ahk` — full combo DSL, hold-to-loop, character.ini action bindings, `use-tactic` gate
+- `readyGate` injection restoring legacy `checkIsReady` short-circuit
+- `Integer()`/`Float()` parsing for `0x` ini/yaml values
+- tray icon on/off on game focus
+
 Next execution target:
 
-- Phase 4 remainder (optional parity): `skill`/`tactic`/`party2` ports — dormant upstream, gated by `use-skill-timer`/`use-tactic`
 - `ShiftAppVolume` per-app mute port or documented replacement
+- `party2` slot-switch watch (optional; `party:switch` event + `SwitchQ` ready)
 - Phase 3 remainder: screenshot/GDI parity vs legacy on Windows, sample regression set
 - Windows smoke test of `src-v2/main.ahk` and `tests/run_all.ahk` (cannot run on macOS)
-- Phase 6: build/package/release flow (Ahk2Exe), README for the v2 path
+- Phase 6: produce `dist/` packaging on Windows (Ahk2Exe documented in architecture doc)

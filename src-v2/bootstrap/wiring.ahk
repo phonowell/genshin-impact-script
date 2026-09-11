@@ -28,6 +28,7 @@ RegisterCoreServices(services, rootDir) {
     services.Register("dictionary", DictionaryServiceFactory.Bind(rootDir))
     services.Register("characters", CharacterServiceFactory.Bind(rootDir))
     services.Register("party", PartyServiceFactory)
+    services.Register("skill", SkillServiceFactory.Bind(rootDir))
     services.Register("feature:auto-forward", AutoForwardFeatureFactory)
     services.Register("feature:camera-control", CameraControlFeatureFactory)
     services.Register("feature:window-position", WindowPositionFeatureFactory)
@@ -39,6 +40,7 @@ RegisterCoreServices(services, rootDir) {
     services.Register("feature:recorder", RecorderFeatureFactory.Bind(rootDir))
     services.Register("feature:replayer", ReplayerFeatureFactory.Bind(rootDir))
     services.Register("feature:caps-guard", CapsGuardFeatureFactory)
+    services.Register("feature:tactic", TacticServiceFactory)
 }
 
 LoggerFactory(rootDir, services) {
@@ -288,6 +290,41 @@ CapsGuardFeatureFactory(services) {
         services.Get("scene"),
         services.Get("events"),
         services.Get("sound"),
+        services.Get("logger")
+    )
+}
+
+SkillServiceFactory(rootDir, services) {
+    return SkillService(
+        rootDir,
+        services.Get("hotkeys"),
+        services.Get("timers"),
+        services.Get("color"),
+        services.Get("party"),
+        services.Get("characters"),
+        services.Get("scene"),
+        services.Get("state"),
+        services.Get("input"),
+        services.Get("events"),
+        services.Get("config"),
+        services.Get("logger")
+    )
+}
+
+TacticServiceFactory(services) {
+    return TacticService(
+        services.Get("hotkeys"),
+        services.Get("timers"),
+        services.Get("input"),
+        services.Get("scene"),
+        services.Get("state"),
+        services.Get("party"),
+        services.Get("skill"),
+        services.Get("characters"),
+        services.Get("feature:auto-forward"),
+        services.Get("feature:jump-assist"),
+        services.Get("events"),
+        services.Get("config"),
         services.Get("logger")
     )
 }

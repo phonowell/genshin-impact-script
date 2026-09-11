@@ -20,6 +20,14 @@ class TrayService {
         }
     }
 
+    SetGameActive(active) {
+        name := active ? "on" : "off"
+        path := this.rootDir "\source\" name ".ico"
+        if FileExist(path) {
+            TraySetIcon(path, 1, true)
+        }
+    }
+
     OpenConfig(*) {
         Run(this.rootDir "\data\config.ini")
     }

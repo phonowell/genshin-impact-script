@@ -11,10 +11,12 @@
 #Include ..\src-v2\domain\character\character_service.ahk
 #Include ..\src-v2\domain\dictionary\dictionary_service.ahk
 #Include ..\src-v2\domain\party\party_detector.ahk
+#Include ..\src-v2\domain\skill\skill_service.ahk
 #Include ..\src-v2\domain\scene\scene_detector.ahk
 #Include ..\src-v2\domain\state\state_rules.ahk
 #Include ..\src-v2\domain\state\state_detector.ahk
 #Include ..\src-v2\platform\windows\input_service.ahk
+#Include ..\src-v2\features\combat\tactic_service.ahk
 #Include ..\src-v2\features\fishing\fishing.ahk
 #Include ..\src-v2\features\menu\menu_assist.ahk
 #Include ..\src-v2\features\movement\auto_forward.ahk
@@ -49,6 +51,7 @@
 #Include cases\party_tests.ahk
 #Include cases\feature_tests.ahk
 #Include cases\feature_tests2.ahk
+#Include cases\combat_tests.ahk
 
 runner := TestRunner()
 RegisterRuntimeTests(runner)
@@ -59,4 +62,5 @@ RegisterDataTests(runner)
 RegisterPartyTests(runner)
 RegisterFeatureTests(runner)
 RegisterFeatureTests2(runner)
+RegisterCombatTests(runner)
 ExitApp(runner.Run())
