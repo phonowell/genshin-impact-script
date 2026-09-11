@@ -6,6 +6,7 @@ class CaptureService {
         this.token := 0
         this.bitmap := 0
         this.lastRefreshAt := 0
+        this.frozen := 0
     }
 
     Start() {
@@ -27,7 +28,19 @@ class CaptureService {
         }
     }
 
+    Freeze() {
+        this.frozen += 1
+    }
+
+    Unfreeze() {
+        this.frozen := Max(0, this.frozen - 1)
+    }
+
     Refresh() {
+        if this.frozen {
+            return this.HasBitmap()
+        }
+
         if !this.token {
             this.Start()
         }
@@ -70,6 +83,21 @@ class CaptureService {
         }
 
         return argb & 0xFFFFFF
+    }
+
+    FindColor(color, area) {
+        if !this.bitmap {
+            return 0
+        }
+
+        return this.backend.FindPixel(
+            this.bitmap,
+            color,
+            area["x1"],
+            area["y1"],
+            area["x2"],
+            area["y2"]
+        )
     }
 
     DisposeBitmap() {

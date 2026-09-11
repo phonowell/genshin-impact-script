@@ -297,8 +297,20 @@ Fixed in the capture/test hardening pass:
 - fixed v1-style `obj["key"]` on plain objects in events, hotkeys, timer, test runner
 - fixed `Hotkey(name, , "Off")` disable semantics and `SetMouseDelay` signature
 
+Completed in the Phase 4 pass:
+
+- `src-v2/platform/storage/yaml_store.ahk` (yaml-lite reader for repo data)
+- `src-v2/domain/dictionary/dictionary_service.ahk`
+- `src-v2/domain/character/character_service.ahk` (yaml + `character.ini` overrides)
+- `src-v2/domain/party/party_detector.ahk` (scan/clear/auto-scan, current-slot tracking)
+- exhaustive `FindColor` via `GdipBitmapLockBits` + `PixelSearch` fallback
+- capture freeze/unfreeze for consistent multi-point scans
+- persistent HUD slots and `HideRange`
+- tests: yaml/dictionary/character loaders, party count/scan/current-slot cases
+
 Next execution target:
 
-- Phase 4: party and character recognition on repo-owned data
+- Phase 4 remainder: `skill`/`tactic`/combat domain services that consume party+character+state
+- Phase 5 features: pickup, fishing, skill timer, movement polish
 - Phase 3 remainder: screenshot/GDI parity vs legacy on Windows, sample regression set
 - Windows smoke test of `src-v2/main.ahk` and `tests/run_all.ahk` (cannot run on macOS)

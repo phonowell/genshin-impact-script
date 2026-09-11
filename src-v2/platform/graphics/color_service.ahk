@@ -24,29 +24,32 @@ class ColorService {
         }
     }
 
-    FindColor(color, area, step := 2) {
+    FindColor(color, area) {
         a := this.ResolveArea(area)
-        y := a["y1"]
-        while (y <= a["y2"]) {
-            x := a["x1"]
-            while (x <= a["x2"]) {
-                if (this.GetColor([x, y]) = color) {
-                    return [x, y, color]
-                }
-                x += step
-            }
-            y += step
+
+        if this.capture.HasBitmap() {
+            hit := this.capture.FindColor(color, a)
+            return hit ? [hit["x"], hit["y"], color] : false
         }
+
+        try {
+            if PixelSearch(&x, &y, a["x1"], a["y1"], a["x2"], a["y2"], color) {
+                return [x, y, color]
+            }
+        } catch {
+            return false
+        }
+
         return false
     }
 
-    FindAnyColor(colors, area, step := 2) {
+    FindAnyColor(colors, area) {
         if !IsObject(colors) {
             colors := [colors]
         }
 
         for color in colors {
-            result := this.FindColor(color, area, step)
+            result := this.FindColor(color, area)
             if result {
                 return result
             }
@@ -55,13 +58,13 @@ class ColorService {
         return false
     }
 
-    FindAllColors(colors, area, step := 2) {
+    FindAllColors(colors, area) {
         if !IsObject(colors) {
             colors := [colors]
         }
 
         for color in colors {
-            if !this.FindColor(color, area, step) {
+            if !this.FindColor(color, area) {
                 return false
             }
         }

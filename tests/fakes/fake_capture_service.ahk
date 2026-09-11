@@ -4,6 +4,21 @@ class FakeCaptureService {
     __New() {
         this.hasBitmap := false
         this.colors := Map()
+        this.frozen := false
+        this.refreshCount := 0
+    }
+
+    Refresh() {
+        this.refreshCount += 1
+        return this.hasBitmap
+    }
+
+    Freeze() {
+        this.frozen := true
+    }
+
+    Unfreeze() {
+        this.frozen := false
     }
 
     HasBitmap() {

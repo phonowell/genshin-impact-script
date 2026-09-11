@@ -154,3 +154,20 @@ Decisions taken in this pass:
 - `CaptureService` now takes an injectable backend (DI) so tests can fake GDI+; failed captures dispose the stale bitmap; `GetColor` masks `argb & 0xFFFFFF` instead of subtracting `0xFF000000`.
 - All pixel coordinates are now client-area consistent: `WindowService.GetClientBounds()`, `CoordMode Pixel/Mouse Client`, percent resolution against client bounds.
 - Tests run on macOS cannot execute AHK; runtime verification stays marked as pending Windows execution.
+
+### Party And Character Pass (2026-09-11)
+
+Ported Phase 4 foundations:
+
+- `platform/storage/yaml_store.ahk` — strict yaml-lite reader for the repo's generated yaml (`key: scalar`, `[list]`, `[[nested]]`, block `- item` lists). Throws on unrecognized lines so format drift is loud, not silent. This keeps `data/**/*.yaml` as the single source of truth with no codegen step.
+- `domain/dictionary/dictionary_service.ahk` — localized names from `data/dictionary/*.yaml` (`A_Language = "0804"` selects zh).
+- `domain/character/character_service.ahk` — `data/character/index.yaml` + per-character yaml + `data/character.ini` override chain (name → dict-en → dict-zh → weapon → `all`), including legacy `padPair`/`pickFromFile` quirks (`"0"` defaults are falsy in AHK, matching legacy truthiness).
+- `domain/party/party_detector.ahk` — `party.coffee` port: member count via the 97–98% white-name strip, per-slot name via character color groups (≥3 colors), current-slot via narrow-area deselect colors, `F12` scan / `!F12` clear / auto-scan when `ready`+`single`, clear on `party` scene, press `1` when current is unknown.
+- `ColorService.FindColor` is now an exhaustive pixel search (`GdipBitmapLockBits` scan on the frozen bitmap, `PixelSearch` fallback) matching legacy `Gdip_PixelSearch` semantics; the step-2 grid scan was dropped.
+- `CaptureService` gained `Freeze`/`Unfreeze` so party scans sample one frame consistently.
+- `HudService` gained persistent slots (`timeoutMs = 0`), `HideRange`, and slots 1–8 cleanup; party members render on slots 3–7.
+
+Not ported:
+
+- `party2.coffee` — its `init` is dead code upstream (`return` as first statement); slot-switch watch/retry skipped deliberately.
+- `skill`/`tactic`/`buff` hooks referenced by party (`Skill.reset`, `endEAsType3`, `Buff.update`) — deferred to the combat pass.

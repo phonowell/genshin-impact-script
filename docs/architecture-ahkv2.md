@@ -281,11 +281,16 @@ This is the minimum stable base before graphics, scene detection, and gameplay f
 Implemented in the new tree:
 
 - bootstrap and service wiring
-- logger, config, events, timers, hotkeys
-- window, tray, input, cached capture, and color services
+- logger, config, events, timers, hotkeys, HUD tooltips
+- window, tray, input services
+- capture service on a native `GdipBackend` (client-area `PrintWindow`, `BitBlt` fallback, `LockBits` pixel scan) with freeze support
+- color service with exhaustive find (bitmap scan or `PixelSearch`)
+- yaml-lite reader for repo data files
+- dictionary service for localized display names
+- character service over `data/character/*.yaml` plus `data/character.ini` overrides
 - scene detector
-- state detector
-- repo-owned state color rules via `data/state-colors.ini`
+- state detector with repo-owned color rules via `data/state-colors.ini`
+- party service: member count, per-slot name detection, current-slot tracking, `F12`/`!F12` scan and clear
 - first migrated features:
   - auto-forward
   - camera control
@@ -294,8 +299,7 @@ Implemented in the new tree:
 Still missing for a usable replacement:
 
 - screenshot/GDI performance and parity validation with the legacy implementation
-- party and character recognition
-- combat, pickup, fishing, recorder, replayer, camera, and HUD parity
+- combat, pickup, fishing, recorder, replayer, camera, and menu parity
 - real-world validation under AutoHotkey v2 on Windows
 
 ## Testability

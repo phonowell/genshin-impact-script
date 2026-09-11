@@ -24,6 +24,9 @@ RegisterCoreServices(services, rootDir) {
     services.Register("scene", SceneDetectorFactory)
     services.Register("state-rules", StateRulesFactory.Bind(rootDir))
     services.Register("state", StateDetectorFactory)
+    services.Register("dictionary", DictionaryServiceFactory.Bind(rootDir))
+    services.Register("characters", CharacterServiceFactory.Bind(rootDir))
+    services.Register("party", PartyServiceFactory)
     services.Register("feature:auto-forward", AutoForwardFeatureFactory)
     services.Register("feature:camera-control", CameraControlFeatureFactory)
     services.Register("feature:window-position", WindowPositionFeatureFactory)
@@ -102,6 +105,38 @@ StateDetectorFactory(services) {
         services.Get("scene"),
         services.Get("state-rules"),
         services.Get("events"),
+        services.Get("logger")
+    )
+}
+
+DictionaryServiceFactory(rootDir, services) {
+    service := DictionaryService(rootDir, services.Get("logger"))
+    service.Load()
+    return service
+}
+
+CharacterServiceFactory(rootDir, services) {
+    return CharacterService(
+        rootDir,
+        services.Get("dictionary"),
+        services.Get("logger")
+    )
+}
+
+PartyServiceFactory(services) {
+    return PartyService(
+        services.Get("hotkeys"),
+        services.Get("timers"),
+        services.Get("color"),
+        services.Get("window"),
+        services.Get("capture"),
+        services.Get("scene"),
+        services.Get("state"),
+        services.Get("characters"),
+        services.Get("dictionary"),
+        services.Get("events"),
+        services.Get("hud"),
+        services.Get("input"),
         services.Get("logger")
     )
 }

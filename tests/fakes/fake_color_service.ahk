@@ -4,7 +4,12 @@ class FakeColorService {
     __New() {
         this.findAllCallback := ObjBindMethod(this, "DefaultFindAll")
         this.findAnyCallback := ObjBindMethod(this, "DefaultFindAny")
+        this.findColorCallback := ObjBindMethod(this, "DefaultFindColor")
         this.getColorCallback := ObjBindMethod(this, "DefaultGetColor")
+    }
+
+    SetFindColorCallback(callback) {
+        this.findColorCallback := callback
     }
 
     SetFindAllCallback(callback) {
@@ -27,6 +32,10 @@ class FakeColorService {
         return this.findAnyCallback.Call(colors, area, step)
     }
 
+    FindColor(color, area) {
+        return this.findColorCallback.Call(color, area)
+    }
+
     GetColor(point) {
         return this.getColorCallback.Call(point)
     }
@@ -36,6 +45,10 @@ class FakeColorService {
     }
 
     DefaultFindAny(colors, area, step := 2) {
+        return false
+    }
+
+    DefaultFindColor(color, area) {
         return false
     }
 

@@ -13,9 +13,13 @@
 #Include runtime\services.ahk
 #Include platform\graphics\capture_service.ahk
 #Include platform\graphics\color_service.ahk
+#Include platform\storage\yaml_store.ahk
 #Include platform\windows\window_service.ahk
 #Include platform\windows\input_service.ahk
 #Include platform\windows\tray_service.ahk
+#Include domain\character\character_service.ahk
+#Include domain\dictionary\dictionary_service.ahk
+#Include domain\party\party_detector.ahk
 #Include domain\scene\scene_detector.ahk
 #Include domain\state\state_rules.ahk
 #Include domain\state\state_detector.ahk

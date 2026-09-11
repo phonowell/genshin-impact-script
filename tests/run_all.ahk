@@ -7,6 +7,10 @@
 #Include ..\src-v2\platform\graphics\gdip_backend.ahk
 #Include ..\src-v2\platform\graphics\capture_service.ahk
 #Include ..\src-v2\platform\graphics\color_service.ahk
+#Include ..\src-v2\platform\storage\yaml_store.ahk
+#Include ..\src-v2\domain\character\character_service.ahk
+#Include ..\src-v2\domain\dictionary\dictionary_service.ahk
+#Include ..\src-v2\domain\party\party_detector.ahk
 #Include ..\src-v2\domain\scene\scene_detector.ahk
 #Include ..\src-v2\domain\state\state_rules.ahk
 #Include ..\src-v2\domain\state\state_detector.ahk
@@ -17,7 +21,9 @@
 #Include lib\assert.ahk
 #Include lib\test_runner.ahk
 #Include fakes\fake_capture_service.ahk
+#Include fakes\fake_character_service.ahk
 #Include fakes\fake_color_service.ahk
+#Include fakes\fake_dictionary_service.ahk
 #Include fakes\fake_gdip_backend.ahk
 #Include fakes\fake_hotkeys.ahk
 #Include fakes\fake_hud.ahk
@@ -30,6 +36,8 @@
 #Include cases\scene_tests.ahk
 #Include cases\state_tests.ahk
 #Include cases\capture_tests.ahk
+#Include cases\data_tests.ahk
+#Include cases\party_tests.ahk
 #Include cases\feature_tests.ahk
 
 runner := TestRunner()
@@ -37,5 +45,7 @@ RegisterRuntimeTests(runner)
 RegisterSceneTests(runner)
 RegisterStateTests(runner)
 RegisterCaptureTests(runner)
+RegisterDataTests(runner)
+RegisterPartyTests(runner)
 RegisterFeatureTests(runner)
 ExitApp(runner.Run())

@@ -11,11 +11,13 @@ class HudService {
         id := this.baseId + slot
 
         ToolTip(message, x, y, id)
-        this.timers.Once(
-            Format("hud/{1}", slot),
-            timeoutMs,
-            ObjBindMethod(this, "Hide", slot)
-        )
+        if (timeoutMs > 0) {
+            this.timers.Once(
+                Format("hud/{1}", slot),
+                timeoutMs,
+                ObjBindMethod(this, "Hide", slot)
+            )
+        }
 
         if IsObject(this.logger) {
             this.logger.Debug(Format("HUD[{1}] => {2}", slot, message))
@@ -26,9 +28,15 @@ class HudService {
         ToolTip(, , , this.baseId + slot)
     }
 
-    HideAll() {
-        loop 5 {
-            this.Hide(A_Index)
+    HideRange(firstSlot, lastSlot) {
+        slot := firstSlot
+        while (slot <= lastSlot) {
+            this.Hide(slot)
+            slot += 1
         }
+    }
+
+    HideAll() {
+        this.HideRange(1, 8)
     }
 }

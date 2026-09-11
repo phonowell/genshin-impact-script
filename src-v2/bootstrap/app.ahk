@@ -23,6 +23,7 @@ class GenshinApp {
         autoForward := this.services.Get("feature:auto-forward")
         cameraControl := this.services.Get("feature:camera-control")
         windowPosition := this.services.Get("feature:window-position")
+        party := this.services.Get("party")
 
         config.Load()
         logger.SetDebug(config.GetBool("misc", "use-debug-mode", false))
@@ -32,6 +33,7 @@ class GenshinApp {
         autoForward.Initialize()
         cameraControl.Initialize()
         windowPosition.Initialize()
+        party.Initialize()
 
         logger.Info("GIS AHK v2 skeleton started")
         logger.Info("Config path: " config.path)
@@ -41,6 +43,7 @@ class GenshinApp {
         logger.Info("Feature ready: auto-forward")
         logger.Info("Feature ready: camera-control")
         logger.Info("Feature ready: window-position")
+        logger.Info("Domain ready: party")
 
         if (window.Exists()) {
             logger.Info("Target window detected: " window.GetCriteria())
