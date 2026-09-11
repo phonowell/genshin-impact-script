@@ -4,6 +4,7 @@ RegisterPartyTests(runner) {
     runner.Add("PartyService counts members from the name strip", TestPartyCountsMembers)
     runner.Add("PartyService scan resolves names and current slot", TestPartyScanDetectsNamesAndCurrent)
     runner.Add("PartyService presses 1 when current slot is unknown", TestPartyScanPresses1WhenUnknown)
+    runner.Add("PartyService applies party:switch events", TestPartySwitchEvent)
 }
 
 MakePartyService(color, characters) {
@@ -174,4 +175,26 @@ TestPartyScanPresses1WhenUnknown() {
 
 PartyAllFindAll(colors, area, step := 2) {
     return true
+}
+
+TestPartySwitchEvent() {
+    color := FakeColorService()
+    characters := FakeCharacterService()
+    characters.data["albedo"] := Map("name", "Albedo")
+    characters.data["fischl"] := Map("name", "Fischl")
+
+    party := MakePartyService(color, characters)
+    party.Initialize()
+    party.size := 2
+    party.slots := ["albedo", "fischl"]
+    party.current := 1
+    party.name := "albedo"
+
+    party.events.Emit("party:switch", 2)
+
+    Assert.Equal(2, party.current)
+    Assert.Equal("fischl", party.name)
+    Assert.True(party.tsSwitch > 0)
+    Assert.Equal("fischl", party.SlotName(2))
+    Assert.Equal("", party.SlotName(9))
 }

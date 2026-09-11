@@ -29,6 +29,7 @@
 #Include features\fishing\fishing.ahk
 #Include features\menu\menu_assist.ahk
 #Include features\misc\caps_guard.ahk
+#Include features\party\party_switch.ahk
 #Include features\movement\auto_forward.ahk
 #Include features\movement\camera_control.ahk
 #Include features\movement\jump_assist.ahk

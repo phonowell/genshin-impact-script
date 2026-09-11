@@ -20,6 +20,7 @@ class PartyService {
         this.logger := logger
         this.sound := ""
         this.started := false
+        this.tsSwitch := 0
         this.Reset()
     }
 
@@ -47,7 +48,43 @@ class PartyService {
         this.hotkeys.Register("F12", ObjBindMethod(this, "HandleScanRequest"))
         this.hotkeys.Register("!F12", ObjBindMethod(this, "HandleClearRequest"))
         this.events.On("scene:changed", ObjBindMethod(this, "HandleSceneChanged"))
+        this.events.On("party:switch", ObjBindMethod(this, "HandleSwitch"))
         this.timers.Add("party/auto-scan", 1000, ObjBindMethod(this, "AutoScan"))
+    }
+
+    SlotName(slot) {
+        return this.IsSlotValid(slot) ? this.slots[slot] : ""
+    }
+
+    HandleSwitch(slot, *) {
+        if !this.IsSlotValid(slot) {
+            return
+        }
+
+        last := this.current
+        this.current := slot
+
+        nameLast := this.SlotName(last)
+        this.name := this.SlotName(slot)
+        if (nameLast = "") {
+            nameLast := "unknown"
+        }
+        if (this.name = "") {
+            this.name := "unknown"
+        }
+
+        this.tsSwitch := A_TickCount
+        this.Log(Format("Party switch => [{1}]{2} -> [{3}]{4}", last, nameLast, slot, this.name))
+        this.events.Emit("party:switched", slot, last)
+    }
+
+    FindCurrent() {
+        loop PartyService.MAX_SLOTS {
+            if this.IsCurrent(A_Index) {
+                return A_Index
+            }
+        }
+        return 0
     }
 
     Reset() {
@@ -210,6 +247,10 @@ class PartyService {
     }
 
     IsCurrent(n) {
+        if !this.IsSlotValid(n) {
+            return false
+        }
+
         if !this.scene.Is("normal") {
             return false
         }

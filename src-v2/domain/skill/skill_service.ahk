@@ -42,6 +42,7 @@ class SkillService {
         this.hotkeys.Register("~e Up", ObjBindMethod(this, "HandleEUp"))
         this.hotkeys.Register("~q", ObjBindMethod(this, "HandleQDown"))
         this.events.On("party:changed", ObjBindMethod(this, "HandlePartyChanged"))
+        this.events.On("party:switched", ObjBindMethod(this, "HandlePartySwitched"))
         this.timers.Add("skill/watch", 200, ObjBindMethod(this, "Tick"))
     }
 
@@ -101,6 +102,13 @@ class SkillService {
 
     HandlePartyChanged(*) {
         this.Reset()
+    }
+
+    HandlePartySwitched(slot, last, *) {
+        nameLast := this.party.SlotName(last)
+        if (this.characters.Get(nameLast, "typeE") = 3) {
+            this.EndEAsType3(last)
+        }
     }
 
     StartE() {
@@ -231,7 +239,7 @@ class SkillService {
             return
         }
 
-        name := this.party.name
+        name := this.party.SlotName(current)
         durationE := this.characters.Get(name, "durationE")
 
         now := A_TickCount

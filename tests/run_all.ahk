@@ -24,6 +24,7 @@
 #Include ..\src-v2\features\movement\jump_assist.ahk
 #Include ..\src-v2\features\movement\unhold.ahk
 #Include ..\src-v2\features\pickup\picker.ahk
+#Include ..\src-v2\features\party\party_switch.ahk
 #Include ..\src-v2\features\recorder\recorder.ahk
 #Include ..\src-v2\features\recorder\replayer.ahk
 #Include ..\src-v2\features\window\window_position.ahk

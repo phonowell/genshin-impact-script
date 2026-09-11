@@ -41,6 +41,7 @@ RegisterCoreServices(services, rootDir) {
     services.Register("feature:replayer", ReplayerFeatureFactory.Bind(rootDir))
     services.Register("feature:caps-guard", CapsGuardFeatureFactory)
     services.Register("feature:tactic", TacticServiceFactory)
+    services.Register("feature:party-switch", PartySwitchFeatureFactory)
 }
 
 LoggerFactory(rootDir, services) {
@@ -323,6 +324,24 @@ TacticServiceFactory(services) {
         services.Get("characters"),
         services.Get("feature:auto-forward"),
         services.Get("feature:jump-assist"),
+        services.Get("events"),
+        services.Get("config"),
+        services.Get("logger")
+    )
+}
+
+PartySwitchFeatureFactory(services) {
+    return PartySwitchFeature(
+        services.Get("hotkeys"),
+        services.Get("timers"),
+        services.Get("input"),
+        services.Get("party"),
+        services.Get("state"),
+        services.Get("scene"),
+        services.Get("characters"),
+        services.Get("skill"),
+        services.Get("feature:tactic"),
+        services.Get("sound"),
         services.Get("events"),
         services.Get("config"),
         services.Get("logger")
