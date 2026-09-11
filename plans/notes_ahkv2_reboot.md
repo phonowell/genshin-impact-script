@@ -194,6 +194,16 @@ Deliberately not ported:
 - `$.trigger` verified in `shell-ahk/dist` as handler-only (no physical key) — `on-switch = e` maps to `skill.StartE()`/`EndE()` directly.
 - `dashboard` ported as `features/combat/skill_dashboard.ahk` on HUD slots 11-15; `hud.baseId` set to 0 because ToolTip ids only go 1-20.
 - party2's upstream "retry" on check timeout was commented out — v2 logs the failure only, matching live upstream behavior.
+
+### Final Audit Pass (2026-09-11)
+
+- Replayer `@run`/`@play` no longer loses the parent queue: `Start` (fresh) → `Stop` clears the stack, `Begin` (shared) keeps it; child completion calls `Finish` (no stack wipe) then `ResumeParent`.
+- `state_detector` restored upstream short-circuit: `frozen` suppresses `free`/`ready` (legacy `state.coffee` returns early once frozen).
+- Passthrough parity for non-blocking keys: `~F11` fishing toggle, `~F12`/`~!F12` party scan/clear, `~Left/Right/Up/Down` camera (was `*`, which would have swallowed arrow keys from the game).
+- `menu_assist` gained the two missing upstream handlers: `space` in `map` scene (click found point or 96%/94%) and `space` in `mini-menu` (click 0xFFCC33 hit or Esc).
+- `window_position` gained upstream window-manager bits: `~!Enter` → 50 ms style refresh, `window:active` → `SetStyle(-SIZEBOX,-CAPTION)` + `ProcessSetPriority Normal/Low`.
+- `tactic_service` `@e?`/`!@e?`/`@e`/`!@e` and E-use gating are expiry-aware (`<= A_TickCount`), fixing a latent stuck-state bug (upstream only cleared expired values via dashboard).
+- `FakeStateService` lives inline in `feature_tests.ahk` (load-time global); fakes got `FindPixel`/`FindColor`/`Is`/`Clear` for interface parity.
 - `caps_guard` blocks CapsLock whenever the game is focused (legacy only in normal scene) — a static hotkey cannot conditionally pass through; behavior drift is acceptable.
 
 ### Skill And Tactic Pass (2026-09-11)

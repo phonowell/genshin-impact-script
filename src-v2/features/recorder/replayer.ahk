@@ -52,7 +52,10 @@ class ReplayerFeature {
 
     Start(slot := 0, callback := "") {
         this.Stop()
+        this.Begin(slot, callback)
+    }
 
+    Begin(slot, callback := "") {
         if this.peerActive {
             this.Beep(2)
             return
@@ -61,6 +64,9 @@ class ReplayerFeature {
         path := this.rootDir "\replay\" slot ".txt"
         queue := this.LoadScript(path)
         if (queue.Length = 0) {
+            if IsObject(callback) {
+                callback.Call()
+            }
             return
         }
 
@@ -100,7 +106,7 @@ class ReplayerFeature {
         if (this.index >= this.queue.Length) {
             callback := this.onDone
             this.onDone := ""
-            this.Stop()
+            this.Finish()
             if IsObject(callback) {
                 callback.Call()
             }
@@ -172,7 +178,7 @@ class ReplayerFeature {
                 "index", this.index,
                 "onDone", this.onDone
             ))
-            this.Start(value, ObjBindMethod(this, "ResumeParent"))
+            this.Begin(value, ObjBindMethod(this, "ResumeParent"))
             return
         }
 
@@ -212,18 +218,22 @@ class ReplayerFeature {
         this.Next()
     }
 
-    Stop() {
-        if !this.isActive {
-            return
-        }
-
+    Finish() {
         this.isActive := false
-        this.stack := []
         this.timers.Remove(ReplayerFeature.TOKEN)
         this.timers.Remove("replayer/paste")
         this.timers.Remove("replayer/paste-clear")
         this.events.Emit("replayer:active", false)
         this.hud.Show(ReplayerFeature.HUD_SLOT, this.Dict("end_replaying"))
+    }
+
+    Stop() {
+        if !this.isActive {
+            return
+        }
+
+        this.stack := []
+        this.Finish()
     }
 
     Dict(key) {

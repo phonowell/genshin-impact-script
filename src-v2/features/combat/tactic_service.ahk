@@ -237,7 +237,7 @@ class TacticService {
     }
 
     AtDuration(onTrue, onFalse, isNot) {
-        hit := this.skill.DurationAt(this.party.current) != 0
+        hit := this.skill.DurationAt(this.party.current) > A_TickCount
         if isNot {
             hit := !hit
         }
@@ -245,7 +245,8 @@ class TacticService {
     }
 
     AtReady(onTrue, onFalse, isNot) {
-        hit := this.skill.CountdownAt(this.party.current) = 0
+        cd := this.skill.CountdownAt(this.party.current)
+        hit := (cd = 0 || cd <= A_TickCount)
         if isNot {
             hit := !hit
         }
@@ -323,7 +324,7 @@ class TacticService {
     }
 
     DoUseE(isHolding, callback) {
-        if this.skill.CountdownAt(this.party.current) {
+        if this.OnCooldown() {
             this.Delay(TacticService.INTERVAL_SHORT, callback)
             return
         }
@@ -331,13 +332,18 @@ class TacticService {
     }
 
     DoUseEE(callback) {
-        if this.skill.CountdownAt(this.party.current) {
+        if this.OnCooldown() {
             this.Delay(TacticService.INTERVAL_SHORT, callback)
             return
         }
 
         this.skill.UseE()
         this.Delay(600, ObjBindMethod(this, "UseESecond", callback))
+    }
+
+    OnCooldown() {
+        cd := this.skill.CountdownAt(this.party.current)
+        return cd != 0 && cd > A_TickCount
     }
 
     UseESecond(callback, *) {

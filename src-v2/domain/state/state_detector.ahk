@@ -83,14 +83,17 @@ class StateDetector {
                 next.Push("hydro")
             }
 
-            if this.CheckIsFrozen(next) {
+            isFrozen := this.CheckIsFrozen(next)
+            if isFrozen {
                 next.Push("frozen")
             }
 
-            if this.CheckIsFree() {
-                next.Push("free")
-                if this.CheckIsReady() {
-                    next.Push("ready")
+            if !isFrozen {
+                if this.CheckIsFree() {
+                    next.Push("free")
+                    if this.CheckIsReady() {
+                        next.Push("ready")
+                    }
                 }
             }
         }

@@ -22,6 +22,10 @@ class FakeGdipBackend {
         return this.nextBitmap
     }
 
+    FindPixel(bitmap, rgb, x1, y1, x2, y2) {
+        return 0
+    }
+
     GetPixel(bitmap, x, y) {
         key := x "," y
         return this.pixels.Has(key) ? this.pixels[key] : -1

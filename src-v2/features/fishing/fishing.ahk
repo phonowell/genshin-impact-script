@@ -21,7 +21,7 @@ class FishingFeature {
         }
 
         this.started := true
-        this.hotkeys.Register("F11", ObjBindMethod(this, "Toggle"))
+        this.hotkeys.Register("~F11", ObjBindMethod(this, "Toggle"))
     }
 
     Toggle(*) {

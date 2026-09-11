@@ -45,8 +45,8 @@ class PartyService {
         }
 
         this.started := true
-        this.hotkeys.Register("F12", ObjBindMethod(this, "HandleScanRequest"))
-        this.hotkeys.Register("!F12", ObjBindMethod(this, "HandleClearRequest"))
+        this.hotkeys.Register("~F12", ObjBindMethod(this, "HandleScanRequest"))
+        this.hotkeys.Register("~!F12", ObjBindMethod(this, "HandleClearRequest"))
         this.events.On("scene:changed", ObjBindMethod(this, "HandleSceneChanged"))
         this.events.On("party:switch", ObjBindMethod(this, "HandleSwitch"))
         this.timers.Add("party/auto-scan", 1000, ObjBindMethod(this, "AutoScan"))

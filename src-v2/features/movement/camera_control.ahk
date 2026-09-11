@@ -22,14 +22,14 @@ class CameraControlFeature {
 
         this.started := true
 
-        this.hotkeys.Register("*Left", ObjBindMethod(this, "HandleDown", "Left"))
-        this.hotkeys.Register("*Left Up", ObjBindMethod(this, "HandleUp", "Left"))
-        this.hotkeys.Register("*Right", ObjBindMethod(this, "HandleDown", "Right"))
-        this.hotkeys.Register("*Right Up", ObjBindMethod(this, "HandleUp", "Right"))
-        this.hotkeys.Register("*Up", ObjBindMethod(this, "HandleDown", "Up"))
-        this.hotkeys.Register("*Up Up", ObjBindMethod(this, "HandleUp", "Up"))
-        this.hotkeys.Register("*Down", ObjBindMethod(this, "HandleDown", "Down"))
-        this.hotkeys.Register("*Down Up", ObjBindMethod(this, "HandleUp", "Down"))
+        this.hotkeys.Register("~Left", ObjBindMethod(this, "HandleDown", "Left"))
+        this.hotkeys.Register("~Left Up", ObjBindMethod(this, "HandleUp", "Left"))
+        this.hotkeys.Register("~Right", ObjBindMethod(this, "HandleDown", "Right"))
+        this.hotkeys.Register("~Right Up", ObjBindMethod(this, "HandleUp", "Right"))
+        this.hotkeys.Register("~Up", ObjBindMethod(this, "HandleDown", "Up"))
+        this.hotkeys.Register("~Up Up", ObjBindMethod(this, "HandleUp", "Up"))
+        this.hotkeys.Register("~Down", ObjBindMethod(this, "HandleDown", "Down"))
+        this.hotkeys.Register("~Down Up", ObjBindMethod(this, "HandleUp", "Down"))
     }
 
     HandleDown(direction, *) {

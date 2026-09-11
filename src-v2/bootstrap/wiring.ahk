@@ -189,6 +189,8 @@ WindowPositionFeatureFactory(services) {
         services.Get("hotkeys"),
         services.Get("window"),
         services.Get("hud"),
+        services.Get("events"),
+        services.Get("timers"),
         services.Get("logger")
     )
 }
@@ -237,6 +239,8 @@ MenuAssistFeatureFactory(services) {
         services.Get("hotkeys"),
         services.Get("scene"),
         services.Get("input"),
+        services.Get("color"),
+        services.Get("window"),
         services.Get("config"),
         services.Get("logger")
     )

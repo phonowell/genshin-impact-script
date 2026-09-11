@@ -7,6 +7,20 @@ class FakeCharacterService {
         this.loadCount := 0
     }
 
+    Is(name, keyword) {
+        if (keyword = "5-star") {
+            return this.Get(name, "star") = 5
+        }
+        entry := this.data.Has(name) ? this.data[name] : ""
+        if !IsObject(entry) {
+            return false
+        }
+        if entry.Has("vision") && entry["vision"] = keyword {
+            return true
+        }
+        return entry.Has("weapon") && entry["weapon"] = keyword
+    }
+
     EnsureLoaded() {
         return this
     }

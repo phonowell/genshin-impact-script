@@ -73,12 +73,12 @@ TestWindowPositionFeatureMovesWindow() {
     hud := FakeHud()
     logger := FakeLogger()
 
-    feature := WindowPositionFeature(hotkeys, window, hud, logger)
+    feature := WindowPositionFeature(hotkeys, window, hud, EventBus(), FakeTimers(), logger)
     feature.Initialize()
     feature.position := [1, 1]
     feature.MoveBy(1, 0)
 
-    Assert.Equal(4, hotkeys.entries.Length)
+    Assert.Equal(5, hotkeys.entries.Length)
     Assert.Equal(1, window.moves.Length)
     Assert.Equal(2, feature.position[1])
     Assert.Equal(1, feature.position[2])

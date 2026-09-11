@@ -153,7 +153,7 @@ TestTacticReadyGate() {
     input := FakeInputService()
     timers := FakeTimers()
     skill := StubSkillState()
-    skill.countdown := 5000
+    skill.countdown := A_TickCount + 5000
 
     tactic := MakeTactic(FakeStateService(), FakeSceneService("normal"), input, timers, skill)
     tactic.Start("@e?,q")

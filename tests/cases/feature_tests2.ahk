@@ -152,7 +152,9 @@ TestMenuAssist() {
     input := FakeInputService()
     scene := FakeSceneService("menu")
 
-    feature := MenuAssistFeature(FakeHotkeys(), scene, input, config, FakeLogger())
+    feature := MenuAssistFeature(
+        FakeHotkeys(), scene, input, FakeColorService(), FakeWindowService(), config, FakeLogger()
+    )
     feature.Initialize()
     feature.HandleRightClick()
     Assert.ArrayEqual(["press|Esc"], input.events)

@@ -1,8 +1,10 @@
 class WindowPositionFeature {
-    __New(hotkeys, window, hud, logger := "") {
+    __New(hotkeys, window, hud, events, timers, logger := "") {
         this.hotkeys := hotkeys
         this.window := window
         this.hud := hud
+        this.events := events
+        this.timers := timers
         this.logger := logger
         this.started := false
         this.position := [2, 2]
@@ -18,6 +20,38 @@ class WindowPositionFeature {
         this.hotkeys.Register("#Right", ObjBindMethod(this, "HandleMoveRight"))
         this.hotkeys.Register("#Up", ObjBindMethod(this, "HandleMoveUp"))
         this.hotkeys.Register("#Down", ObjBindMethod(this, "HandleMoveDown"))
+        this.hotkeys.Register("~!Enter", ObjBindMethod(this, "HandleFullscreenToggle"))
+        this.events.On("window:active", ObjBindMethod(this, "HandleWindowActive"))
+    }
+
+    HandleFullscreenToggle(*) {
+        this.timers.Once("window-position/style", 50, ObjBindMethod(this, "RefreshStyle"))
+    }
+
+    HandleWindowActive(active) {
+        if active {
+            this.RefreshStyle()
+            this.window.SetPriority("Normal")
+        } else {
+            this.window.SetPriority("Low")
+        }
+    }
+
+    RefreshStyle() {
+        this.SetStyle()
+    }
+
+    SetStyle() {
+        if !this.window.Exists() {
+            return
+        }
+
+        this.window.SetStyle(-0x00040000)
+        this.window.SetStyle(-0x00C00000)
+
+        if !this.window.IsFullscreen() {
+            this.ApplyPosition()
+        }
     }
 
     HandleMoveLeft(*) {

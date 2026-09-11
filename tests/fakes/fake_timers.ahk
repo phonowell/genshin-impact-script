@@ -32,4 +32,8 @@ class FakeTimers {
     Has(name) {
         return this.entries.Has(name)
     }
+
+    Clear() {
+        this.entries := Map()
+    }
 }

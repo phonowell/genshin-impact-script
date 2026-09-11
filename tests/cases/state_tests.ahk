@@ -35,9 +35,10 @@ TestStateDetectorDetectsFlagsAndDeduplicates() {
     first := detector.Detect()
     second := detector.Detect()
 
-    Assert.ArrayEqual(["single", "domain", "cryo", "frozen", "free", "ready"], first)
+    Assert.ArrayEqual(["single", "domain", "cryo", "frozen"], first)
     Assert.ArrayEqual(first, second)
-    Assert.True(detector.Has("ready"))
+    Assert.False(detector.Has("ready"), "frozen suppresses free/ready like upstream")
+    Assert.False(detector.Has("free"))
     Assert.False(detector.Has("hydro"))
     Assert.Equal(1, probe.count, "state:changed should only emit on the first detect")
 

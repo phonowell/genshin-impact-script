@@ -21,6 +21,10 @@ class FakeCaptureService {
         this.frozen := false
     }
 
+    FindColor(color, area) {
+        return 0
+    }
+
     HasBitmap() {
         return this.hasBitmap
     }

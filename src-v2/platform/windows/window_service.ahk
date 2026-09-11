@@ -135,6 +135,33 @@ class WindowService {
         return false
     }
 
+    SetStyle(value) {
+        criteria := this.GetCriteria()
+        if (criteria = "") {
+            return false
+        }
+        try {
+            WinSetStyle(value, criteria)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    SetPriority(level) {
+        criteria := this.GetCriteria()
+        if (criteria = "") {
+            return false
+        }
+        try {
+            pid := WinGetPID(criteria)
+            ProcessSetPriority(level, pid)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     GetProcessPath() {
         criteria := this.GetCriteria()
         if (criteria = "") {

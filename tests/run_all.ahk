@@ -4,6 +4,10 @@
 #Include ..\src-v2\runtime\events.ahk
 #Include ..\src-v2\runtime\config.ahk
 #Include ..\src-v2\runtime\services.ahk
+#Include ..\src-v2\runtime\logger.ahk
+#Include ..\src-v2\runtime\timer.ahk
+#Include ..\src-v2\runtime\hotkeys.ahk
+#Include ..\src-v2\runtime\hud.ahk
 #Include ..\src-v2\platform\graphics\gdip_backend.ahk
 #Include ..\src-v2\platform\graphics\capture_service.ahk
 #Include ..\src-v2\platform\graphics\color_service.ahk
@@ -16,6 +20,11 @@
 #Include ..\src-v2\domain\state\state_rules.ahk
 #Include ..\src-v2\domain\state\state_detector.ahk
 #Include ..\src-v2\platform\windows\input_service.ahk
+#Include ..\src-v2\platform\windows\window_service.ahk
+#Include ..\src-v2\platform\windows\sound_service.ahk
+#Include ..\src-v2\platform\windows\tray_service.ahk
+#Include ..\src-v2\features\combat\skill_dashboard.ahk
+#Include ..\src-v2\features\misc\caps_guard.ahk
 #Include ..\src-v2\features\combat\tactic_service.ahk
 #Include ..\src-v2\features\fishing\fishing.ahk
 #Include ..\src-v2\features\menu\menu_assist.ahk
