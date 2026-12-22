@@ -1,3 +1,5 @@
+> 本文保留 AHK v2 迁移记录。新版开发以 [GIS 原生插件规范](../docs/native-plugin-spec.md) 为准。
+
 ## Plan Type
 
 `implementation`

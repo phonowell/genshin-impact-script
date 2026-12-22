@@ -6,6 +6,8 @@
   <a href = './doc/en/readme.md'>English</a>
 </p>
 
+新版开发文档 · [安全规范与发布阻断项](docs/native-safety.md) · [原生插件规范](docs/native-plugin-spec.md) · [构建与验证](native/README.md)
+
 <div align = 'center'>
   <img
     align = 'center'
