@@ -4,7 +4,7 @@ file(COPY "${runner}" DESTINATION "${work}")
 file(COPY_FILE "${fixture}" "${work}/plugins/center.dll")
 file(COPY_FILE "${fixture}" "${work}/plugins/live/pickup.dll")
 file(REMOVE "${work}/untrusted-initialized")
-execute_process(COMMAND "${work}/live_test.exe" invalid WORKING_DIRECTORY "${work}"
+execute_process(COMMAND ${emulator} "${work}/live_test.exe" invalid WORKING_DIRECTORY "${work}"
                 RESULT_VARIABLE status TIMEOUT 15)
 if(NOT status STREQUAL "0" OR EXISTS "${work}/untrusted-initialized")
   message(FATAL_ERROR "Untrusted DLL rejection failed: ${status}")

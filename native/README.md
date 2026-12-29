@@ -38,4 +38,4 @@ python -m pip install psutil
 .\benchmark-windows.ps1 -Compiler "C:\Program Files\AutoHotkey\Compiler\Ahk2Exe.exe" -Base "C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe"
 ```
 
-脚本构建常规和体积优化两种原生 Release，执行 CTest，再与无壳 AHK v2 空脚本比较。各组随机交替，预热 3 次、测量 30 次。从创建进程前计时到收到 ready，50 ms 后采样工作集，随后终止样本。此空闲基线不包含插件加载和游戏运行。
+脚本使用 `-DGIS_BENCHMARK=ON` 构建常规和体积优化两种原生 Release，执行 CTest，再与无壳 AHK v2 空脚本比较。该选项只在基准构建中启用 `--bench-idle`，并阻止安装基准包。常规构建默认关闭此选项。各组随机交替，预热 3 次、测量 30 次。从创建进程前计时到收到 ready，50 ms 后采样工作集，随后终止样本。此空闲基线不包含插件加载和游戏运行。

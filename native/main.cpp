@@ -18,34 +18,28 @@ int wmain(int argc, wchar_t **argv) {
               stderr);
         return 6;
     }
+#ifdef GIS_BENCHMARK
     if (argc == 2 && command == L"--bench-idle") {
         puts("ready");
         fflush(stdout);
         Sleep(5000);
         return 0;
     }
+#endif
+    const bool observe = argc == 3 && command == L"--observe";
+    const bool apply = argc == 4 && std::wstring_view(argv[2]) == L"--apply";
+    const bool preview = argc == 3 && std::wstring_view(argv[2]) == L"--preview";
+    const bool placeWindow = (command == L"center" || command == L"left") && (apply || preview);
+    if (!observe && !placeWindow)
+        return 2;
     if (!ordinaryUser() || !SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32)) {
         fputs("Use a standard user session. Unable to establish safe process permissions.\n",
               stderr);
         return 7;
     }
-    if (argc == 3 && command == L"--observe")
+    if (observe)
         return runObserver(argv[2]);
-    if (argc < 3)
-        return 2;
-    const std::wstring_view mode(argv[2]);
-    bool apply = mode == L"--apply";
-    if (!(apply ? argc == 4 : argc == 3 && mode == L"--preview"))
-        return 2;
-    Plugin plugin;
-    if (command == L"center" || command == L"plugins/center.dll" ||
-        command == L"plugins\\center.dll")
-        plugin = Plugin::Center;
-    else if (command == L"left" || command == L"plugins/left.dll" ||
-             command == L"plugins\\left.dll")
-        plugin = Plugin::Left;
-    else
-        return 2;
+    const auto plugin = command == L"center" ? Plugin::Center : Plugin::Left;
 
     Area a{-1600, 30, 1600, 900, 320, 480};
     Target target{};

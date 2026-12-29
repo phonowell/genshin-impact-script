@@ -33,4 +33,6 @@
 .\gis.exe center --apply "C:\GIS-Test\YuanShen.exe"
 ```
 
+定位命令只接受 `center` 和 `left`。旧脚本请把 `plugins/center.dll`、`plugins/left.dll` 及其反斜杠写法改成对应的短命令。传入 DLL 路径会返回 2。
+
 预览使用固定负坐标副屏样例。应用命令等待 3 秒供切换窗口。目标及工作区必须通过复核，拒绝最大化窗口。

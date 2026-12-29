@@ -14,7 +14,7 @@ try {
     foreach ($variant in 'normal','small') {
         $dir = "dist/$variant"
         $small = if ($variant -eq 'normal') { 'OFF' } else { 'ON' }
-        Invoke-Checked cmake @('-S','.','-B',$dir,'-A','x64',"-DGIS_SMALL=$small")
+        Invoke-Checked cmake @('-S','.','-B',$dir,'-A','x64',"-DGIS_SMALL=$small",'-DGIS_BENCHMARK=ON')
         Invoke-Checked cmake @('--build',$dir,'--config','Release')
         Invoke-Checked ctest @('--test-dir',$dir,'-C','Release','--output-on-failure')
     }
