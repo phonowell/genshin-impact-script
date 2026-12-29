@@ -71,7 +71,7 @@ struct Session {
             timer = 0;
         }
         if (enabled && !timer)
-            timer = SetTimer(nullptr, 0, 120, nullptr);
+            timer = SetTimer(nullptr, 0, Runtime::intervalMs, nullptr);
         return !enabled || timer;
     }
     ~Session() {

@@ -21,20 +21,27 @@ struct Scene {
     int w, h, stride;
     std::vector<uint32_t> pixels;
     uint64_t time = 0;
-    int reports = 0, clears = 0;
+    int reports = 0, clears = 0, hint = GIS_NONE, grabs = 0;
     bool failed = false;
     Scene(int height)
         : w(height * 16 / 9), h(height), stride(w + 9), pixels(h * stride, 0xff101010) {}
     uint32_t &at(int x, int y) { return pixels[(h * y + 50) / 100 * stride + (w * x + 50) / 100]; }
     void stripe(int x, int y, uint32_t c) { std::fill_n(&at(x, y), 6, c); }
-    GisFrame grab(uint64_t now) { return {failed ? nullptr : pixels.data(), w, h, stride, now}; }
+    GisFrame grab(uint64_t now) {
+        ++grabs;
+        return {failed ? nullptr : pixels.data(), w, h, stride, now};
+    }
     void clear() { ++clears; }
-    void report(int) { ++reports; }
+    void report(int action) {
+        hint = action;
+        ++reports;
+    }
     int next(Runtime &r, bool change = true) {
         time += 120;
         if (change)
             pixels[h / 4 * stride + w / 4] ^= 1;
-        return r.observe(grab(time));
+        hint = GIS_NONE;
+        return r.step(time, *this, [] { return true; }, [&] { return time; }) ? hint : -1;
     }
 };
 
@@ -126,6 +133,18 @@ int main(int argc, char **) {
         icon[0] = icon[s.stride] = 0xffffff;
         icon[1] = 0xfefefe;
         CHECK(!s.next(r) && !s.next(r));
+        s.stripe(61, 50, 0xffffff);
+        icon[0] = icon[1] = icon[s.stride] = 0;
+        CHECK(!s.next(r) && s.next(r) == GIS_F);
+        s.stripe(61, 50, 0);
+        // Two empty samples separated by a long stall do not rearm reports.
+        CHECK(!s.next(r));
+        s.time += 240;
+        CHECK(!s.next(r));
+        s.stripe(61, 50, 0xffffff);
+        CHECK(!s.next(r) && !s.next(r));
+        s.stripe(61, 50, 0);
+        CHECK(!s.next(r) && !s.next(r));
         s.stripe(64, 50, 0xacff45);
         s.at(2, 10) = 0x38425c;
         s.at(2, 11) = 0xffffff;
@@ -141,14 +160,20 @@ int main(int argc, char **) {
         edge = 0x101010;
         CHECK(!s.next(r) && s.next(r) == GIS_F);
         CHECK(r.enable(0, false) && r.enable(0, false) && !s.next(r) && !s.next(r));
-        CHECK(r.enable(1, false) && !r.anyEnabled() && !r.ready(s.time + 120));
+        CHECK(r.enable(1, false) && !r.anyEnabled() && s.next(r) == -1);
         standard = false;
         CHECK(!r.enable(0, true));
         standard = true;
         CHECK(r.enable(0, true) && !s.next(r) && s.next(r) == GIS_F);
-        auto invalid = s.grab(s.time + 120);
-        invalid.stride = 1;
-        CHECK(!r.observe(invalid));
+        const int grabs = s.grabs;
+        CHECK(r.step(s.time + 119, s, [] { return true; }, [&] { return s.time + 119; }));
+        CHECK(s.grabs == grabs);
+        const int stride = s.stride;
+        s.stride = 1;
+        CHECK(s.next(r, false) == -1);
+        s.stride = stride;
+        CHECK(s.clears == 2);
+        s.reports = s.clears = 0;
         auto step = [&](int reject, int elapsed) {
             int calls = 0;
             s.time += 120;
@@ -167,4 +192,5 @@ int main(int argc, char **) {
     }
     CHECK(!GetModuleHandleW(L"pickup.dll"));
     puts("live tests passed");
+    return 0;
 }

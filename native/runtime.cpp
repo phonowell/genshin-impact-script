@@ -52,8 +52,6 @@ bool Runtime::enable(size_t i, bool value) {
     return true;
 }
 
-bool Runtime::ready(uint64_t now) const { return now >= due && anyEnabled(); }
-
 bool Runtime::anyEnabled() const {
     return std::any_of(modules.begin(), modules.end(), [](auto &m) { return m.running; });
 }
@@ -66,7 +64,7 @@ void Runtime::reset() {
     active = false;
     due = stamp = 0;
     previous = reported = GIS_NONE;
-    absent = 0;
+    absent = false;
 }
 
 int Runtime::combine(int current, int candidate, int permitted) {
@@ -87,27 +85,24 @@ int Runtime::classify(const GisFrame &frame) {
 
 // Evidence aggregation is for diagnostics only. A hint never authorizes input.
 int Runtime::observe(const GisFrame &frame) {
-    if (!frame.pixels || frame.width < 320 || frame.height < 180 || frame.width > 16384 ||
-        frame.height > 16384 || frame.stride < frame.width || frame.stride > 32768) {
-        reset();
-        return GIS_NONE;
-    }
-    if (!ready(frame.time_ms))
-        return GIS_NONE;
-    if (active && (width != frame.width || height != frame.height || frame.time_ms > due + 120))
+    if (active && (width != frame.width || height != frame.height ||
+                   frame.time_ms > due + intervalMs)) {
         previous = GIS_NONE;
+        absent = false;
+    }
     width = frame.width;
     height = frame.height;
     active = true;
-    due = frame.time_ms + 120;
+    due = frame.time_ms + intervalMs;
     int candidate = classify(frame);
     if (candidate <= 0) {
         previous = GIS_NONE;
-        if (candidate == GIS_NONE && ++absent >= 2)
+        if (candidate == GIS_NONE && absent)
             reported = GIS_NONE;
+        absent = candidate == GIS_NONE;
         return GIS_NONE;
     }
-    absent = 0;
+    absent = false;
     // Ignore identical frames. Sample the central region, never retain an image.
     uint64_t sample = 0;
     for (int y = height / 4; y < height * 3 / 4; y += 17)
