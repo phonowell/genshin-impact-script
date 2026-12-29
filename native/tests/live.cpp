@@ -43,7 +43,194 @@ struct Scene {
         hint = GIS_NONE;
         return r.step(time, *this, [] { return true; }, [&] { return time; }) ? hint : -1;
     }
+    bool confirms(Runtime &r, int expected) {
+        r.reset();
+        return next(r) == GIS_NONE && next(r) == expected;
+    }
 };
+
+static int sharedSamples(Runtime &r, int height) {
+    Scene s(height);
+    s.at(3, 19) = 0xffffff;
+    s.stripe(58, 50, 0x323232);
+    std::fill_n(&s.at(58, 50) - 2 * s.stride, 6, 0x323232);
+    s.stripe(64, 50, 0xacff45);
+    auto lower = &s.at(62, 50) - s.stride;
+    lower[0] = lower[s.stride] = 0xffffff;
+    CHECK(s.confirms(r, GIS_F));
+    // The upper symbol owns the pixel to the right of the lower stroke.
+    // The same RGB triplet must only veto when all three samples are available.
+    auto upper = lower - s.stride + 1;
+    upper[0] = upper[s.stride] = 0xffffff;
+    upper[1] = 0xfefefe;
+    CHECK(s.confirms(r, GIS_F));
+    upper[0] = upper[1] = 0;
+    CHECK(s.confirms(r, GIS_NONE));
+    return 0;
+}
+
+static int promptComponents(Runtime &r, int height) {
+    Scene s(height);
+    s.at(3, 19) = 0xffffff;
+    auto p = &s.at(58, 50);
+    auto icon = &s.at(62, 50);
+    auto title = &s.at(64, 50);
+    // Unequal arms join below both starting points. Only cutting the bridge
+    // should allow the other arm to make a separate, unblocked candidate.
+    for (int depth : {6, 17}) {
+        for (int y = 0; y <= depth; ++y)
+            p[y * s.stride] = 0x323232;
+        std::fill_n(p + depth * s.stride, 6, 0x323232);
+        std::fill_n(title + (depth + 1) * s.stride, 6, 0xacff45);
+        icon[0] = icon[s.stride] = 0xffffff;
+        icon[1] = 0xfefefe;
+        CHECK(s.confirms(r, GIS_NONE));
+        for (int y = depth - 1; y >= 2; --y) {
+            p[y * s.stride + 5] = 0x323232;
+            CHECK(s.confirms(r, GIS_NONE));
+        }
+        p[depth * s.stride + 3] = 0;
+        CHECK(s.confirms(r, GIS_F));
+        p[(depth - 1) * s.stride + 3] = 0x323232;
+        CHECK(s.confirms(r, GIS_NONE));
+        icon[0] = icon[1] = icon[s.stride] = 0;
+        CHECK(s.confirms(r, GIS_F));
+        std::fill(s.pixels.begin(), s.pixels.end(), 0xff101010);
+        s.at(3, 19) = 0xffffff;
+    }
+    return 0;
+}
+
+static int rowOwnership(Runtime &r, int height) {
+    Scene s(height);
+    s.at(3, 19) = 0xffffff;
+    s.stripe(58, 50, 0x323232);
+    const int depth = (height + 50) / 100;
+    auto prompt = &s.at(58, 50);
+    auto icon = &s.at(62, 50);
+    auto magnifier = [&](uint32_t *p, bool visible) {
+        p[0] = p[s.stride] = visible ? 0xffffff : 0;
+        p[1] = visible ? 0xfefefe : 0;
+    };
+    for (int gap = 2; gap <= depth + 5; ++gap) {
+        auto upper = icon - gap * s.stride;
+        std::fill_n(prompt - gap * s.stride, 6, 0x323232);
+        // The upper prompt has no title. Its icon can neither supply the
+        // missing white evidence below nor veto a valid coloured title.
+        s.stripe(64, 50, 0xffffff);
+        CHECK(s.confirms(r, GIS_NONE));
+        std::fill_n(upper, 6, 0xffffff);
+        CHECK(s.confirms(r, GIS_NONE));
+        std::fill_n(upper, 6, 0);
+        s.stripe(62, 50, 0xffffff);
+        CHECK(s.confirms(r, GIS_F));
+        s.stripe(62, 50, 0);
+        s.stripe(64, 50, 0xacff45);
+        CHECK(s.confirms(r, GIS_F));
+        magnifier(upper, true);
+        CHECK(s.confirms(r, GIS_F));
+        // Even when only one scanline separates the prompts, the lower
+        // stroke of the first symbol cannot hide the second symbol.
+        magnifier(icon, true);
+        CHECK(s.confirms(r, GIS_NONE));
+        magnifier(upper, false);
+        CHECK(s.confirms(r, GIS_NONE));
+        magnifier(icon, false);
+        std::fill_n(prompt - gap * s.stride, 6, 0);
+    }
+    // Only the middle row has a title. Test both adjacent boundaries.
+    for (int direction : {-1, 1}) {
+        const int offset = direction * 2 * s.stride;
+        std::fill_n(prompt + offset, 6, 0x323232);
+        std::fill_n(icon + offset, 6, 0xffffff);
+    }
+    s.stripe(64, 50, 0xffffff);
+    CHECK(s.confirms(r, GIS_NONE));
+    s.stripe(62, 50, 0xffffff);
+    CHECK(s.confirms(r, GIS_F));
+    // The interior of the upper stripe is not a shape origin. Its pixels
+    // cannot claim a separate five-pixel stroke immediately underneath it.
+    s.stripe(62, 50, 0);
+    std::fill_n(icon - 2 * s.stride, 6, 0);
+    std::fill_n(icon - 2 * s.stride - 1, 6, 0xffffff);
+    std::fill_n(icon - s.stride, 5, 0xffffff);
+    CHECK(s.confirms(r, GIS_F));
+    // A real magnifier consumes its lower pixel, leaving just four.
+    std::fill_n(icon - 2 * s.stride - 1, 6, 0);
+    magnifier(icon - 2 * s.stride, true);
+    CHECK(s.confirms(r, GIS_NONE));
+    r.reset();
+    return 0;
+}
+
+static int pickupCandidates(Runtime &r, int height) {
+    Scene s(height);
+    auto reports = [&](int expected) { return s.confirms(r, expected); };
+    s.at(3, 19) = 0xffffff;
+    s.stripe(58, 50, 0x323232);
+    s.stripe(61, 50, 0xffffff);
+    for (auto color : {0xffffff, 0xacff45}) {
+        s.stripe(64, 50, color);
+        CHECK(reports(GIS_F));
+        // Move the entire magnifier signature, not just its white anchor.
+        auto boundary = &s.at(63, 50) - 2 * s.stride;
+        for (int offset : {-2, -1, 0}) {
+            auto anchor = boundary + offset;
+            anchor[0] = anchor[s.stride] = 0xffffff;
+            anchor[1] = 0xfefefe;
+            CHECK(reports(offset < 0 ? GIS_NONE : GIS_F));
+            anchor[0] = anchor[s.stride] = anchor[1] = 0;
+        }
+    }
+    // Neither an incomplete earlier row nor isolated yellow noise masks a match.
+    s.stripe(58, 35, 0x323232);
+    CHECK(reports(GIS_F));
+    s.stripe(64, 35, 0xffffff);
+    CHECK(reports(GIS_F));
+    // Swapping the order of a complete and an incomplete row also works.
+    s.stripe(64, 35, 0xacff45);
+    s.stripe(64, 50, 0);
+    CHECK(reports(GIS_F));
+    s.stripe(64, 35, 0xffffff);
+    CHECK(reports(GIS_NONE));
+    s.stripe(64, 50, 0xacff45);
+    s.at(50, 80) = 0xffc300;
+    CHECK(reports(GIS_F));
+    s.stripe(50, 80, 0xffc300);
+    CHECK(reports(GIS_NONE));
+    s.stripe(50, 80, 0);
+    // A nearby earlier prompt must not borrow the later row's title to evade a veto.
+    auto prompt = &s.at(58, 50);
+    std::fill_n(prompt - 4 * s.stride, 6, 0x323232);
+    auto icon = &s.at(62, 50);
+    icon[0] = icon[s.stride] = 0xffffff;
+    icon[1] = 0xfefefe;
+    CHECK(reports(GIS_NONE));
+    icon[0] = icon[s.stride] = icon[1] = 0;
+    CHECK(reports(GIS_F));
+
+    // The earlier prompt owns this symbol until that prompt disappears.
+    s.stripe(64, 50, 0);
+    std::fill_n(&s.at(64, 50) + 5 * s.stride, 6, 0xacff45);
+    auto top = icon - ((height + 50) / 100) * s.stride;
+    top[0] = top[s.stride] = 0xffffff;
+    top[1] = 0xfefefe;
+    CHECK(reports(GIS_F));
+    std::fill_n(prompt - 4 * s.stride, 6, 0);
+    CHECK(reports(GIS_NONE));
+    // The lower end of a slanted stroke cannot start a second candidate.
+    for (int i = 1; i <= 4; ++i)
+        prompt[i * (s.stride - 1)] = 0x323232;
+    CHECK(reports(GIS_NONE));
+    std::fill_n(prompt - 4 * s.stride, 6, 0x323232);
+    CHECK(reports(GIS_F));
+    std::fill_n(prompt - 4 * s.stride, 6, 0);
+    CHECK(reports(GIS_NONE));
+    top[0] = top[s.stride] = top[1] = 0;
+    CHECK(reports(GIS_F));
+    r.reset();
+    return 0;
+}
 
 int main(int argc, char **) {
     Target original{};
@@ -101,15 +288,26 @@ int main(int argc, char **) {
         Runtime r;
         CHECK(!r.load(Plugin::Center));
         CHECK(r.load(Plugin::Pickup) && !r.load(Plugin::Pickup) && r.load(Plugin::Dialogue));
+        CHECK(sharedSamples(r, h) == 0);
+        CHECK(promptComponents(r, h) == 0);
+        CHECK(rowOwnership(r, h) == 0);
+        CHECK(pickupCandidates(r, h) == 0);
         Scene s(h);
         s.at(50, 80) = 0xffc300;
         CHECK(!s.next(r) && !s.next(r));
         s.stripe(50, 80, 0xffc300);
         CHECK(!s.next(r) && !s.next(r));
+        auto subtitle = &s.at(40, 88);
+        for (int i = -4; i <= 4; i += 2)
+            subtitle[i] = 0xffffff;
+        CHECK(!s.next(r) && !s.next(r));
+        std::fill_n(subtitle - 4, 9, 0);
         // Isolated hits before the valid clusters must not mask them.
         s.at(46, 79) = 0xffc300;
         s.at(24, 83) = 0xffffff;
-        s.stripe(40, 88, 0xffffff);
+        // A five-pixel diagonal is a single connected subtitle stroke.
+        for (int i = 0; i < 5; ++i)
+            subtitle[i * (s.stride + 1)] = 0xffffff;
         s.at(67, 55) = 0xffcc32;
         CHECK(!s.next(r) && !s.next(r));
         s.at(67, 55) = 0;
@@ -129,11 +327,30 @@ int main(int argc, char **) {
         s.stripe(58, 50, 0x323232);
         s.stripe(64, 50, 0xffffff);
         CHECK(!s.next(r) && !s.next(r));
+        // The first column of the title cannot double as an icon.
+        s.stripe(63, 50, 0xffffff);
+        CHECK(!s.next(r) && !s.next(r));
+        // An extra coloured hit cannot bypass a white title's icon check.
+        s.stripe(63, 50, 0xacff45);
+        CHECK(!s.next(r) && !s.next(r));
+        s.stripe(63, 50, 0);
+        s.at(61, 50) = 0xffffff;
+        CHECK(!s.next(r) && !s.next(r));
         auto icon = &s.at(62, 50);
+        for (int i = -4; i <= 4; i += 2)
+            icon[i] = 0xffffff;
+        CHECK(!s.next(r) && !s.next(r));
+        std::fill_n(icon - 4, 9, 0);
         icon[0] = icon[s.stride] = 0xffffff;
         icon[1] = 0xfefefe;
         CHECK(!s.next(r) && !s.next(r));
+        // A separate white cluster must neither hide a forbidden icon nor
+        // prevent a valid observation after the forbidden icon disappears.
         s.stripe(61, 50, 0xffffff);
+        CHECK(!s.next(r) && !s.next(r));
+        s.stripe(64, 50, 0xacff45);
+        CHECK(!s.next(r) && !s.next(r));
+        s.stripe(64, 50, 0xffffff);
         icon[0] = icon[1] = icon[s.stride] = 0;
         CHECK(!s.next(r) && s.next(r) == GIS_F);
         s.stripe(61, 50, 0);
@@ -144,6 +361,16 @@ int main(int argc, char **) {
         s.stripe(61, 50, 0xffffff);
         CHECK(!s.next(r) && !s.next(r));
         s.stripe(61, 50, 0);
+        CHECK(!s.next(r) && !s.next(r));
+        // A white stroke can widen below its tip. Interior pixels are not
+        // independent shape anchors.
+        icon[-2 * s.stride] = 0xffffff;
+        std::fill_n(icon - s.stride, 3, 0xffffff);
+        std::fill_n(icon, 3, 0xffffff);
+        CHECK(!s.next(r) && s.next(r) == GIS_F);
+        icon[-2 * s.stride] = 0;
+        std::fill_n(icon - s.stride, 3, 0);
+        std::fill_n(icon, 3, 0);
         CHECK(!s.next(r) && !s.next(r));
         s.stripe(64, 50, 0xacff45);
         s.at(2, 10) = 0x38425c;
